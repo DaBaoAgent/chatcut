@@ -1,0 +1,111 @@
+<!doctype html>
+<html>
+<head>
+<style>
+  html, body { margin: 0; padding: 0; width: 620px; height: 300px; overflow: hidden; background: transparent; }
+  .stage { position: absolute; left: 0; top: 0; width: 620px; height: 300px; overflow: hidden;
+    font-family: "Xinqingnian Ti", "Noto Sans SC", sans-serif; }
+  .pop { position: absolute; left: 0; top: 0; width: 620px; height: 300px; transform-origin: 46% 70%; opacity: 0; }
+  .card { position: absolute; left: 4px; top: 8px; width: 606px; height: 282px; box-sizing: border-box;
+    background: #fff9e8; border: 8px solid #101010; border-radius: 36px;
+    box-shadow: 10px 12px 0 rgba(0,0,0,0.32); }
+  .heart { position: absolute; left: 22px; top: -14px; width: 84px; height: 84px; opacity: 0; transform-origin: 50% 60%; }
+  .line1 { position: absolute; left: 0; top: 40px; width: 100%; text-align: center; white-space: nowrap;
+    font-size: 68px; line-height: 1; color: #1a1408; letter-spacing: 3px; }
+  .line2 { position: absolute; left: 0; top: 130px; width: 100%; text-align: center; white-space: nowrap;
+    font-size: 90px; line-height: 1; color: #1a1408; letter-spacing: 2px; }
+  .hl { display: inline-block; background: #ffe20a; color: #101010; padding: 8px 12px 4px 14px;
+    border-radius: 14px; border: 6px solid #101010; transform: rotate(-2deg); margin: 0 4px; }
+  .spark { position: absolute; opacity: 0; }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="pop" id="pop">
+    <div class="card" id="card">
+      <div class="line1" id="line1">愿每一位残友</div>
+      <div class="line2" id="line2">都能<span class="hl" id="hl">顺利</span>出门</div>
+    </div>
+    <div class="heart" id="heart">
+      <svg width="84" height="84" viewBox="0 0 84 84" xmlns="http://www.w3.org/2000/svg">
+        <path d="M42 74 C 18 58, 6 44, 6 28 C 6 15, 16 6, 28 6 C 35 6, 40 10, 42 15 C 44 10, 49 6, 56 6 C 68 6, 78 15, 78 28 C 78 44, 66 58, 42 74 Z"
+          fill="#ff4a3d" stroke="#101010" stroke-width="7" stroke-linejoin="round"/>
+        <path d="M20 26 C 21 19, 26 16, 32 16" stroke="#ffffff" stroke-width="6" stroke-linecap="round" fill="none" opacity="0.85"/>
+      </svg>
+    </div>
+    <div class="spark" id="sp1" style="left: 540px; top: 14px;">
+      <svg width="62" height="62" viewBox="0 0 78 78"><path d="M39 2 C 42 24, 50 32, 76 39 C 50 46, 42 54, 39 76 C 36 54, 28 46, 2 39 C 28 32, 36 24, 39 2 Z" fill="#ffe20a" stroke="#0a0a0a" stroke-width="7" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="spark" id="sp2" style="left: 8px; top: 214px;">
+      <svg width="44" height="44" viewBox="0 0 78 78"><path d="M39 2 C 42 24, 50 32, 76 39 C 50 46, 42 54, 39 76 C 36 54, 28 46, 2 39 C 28 32, 36 24, 39 2 Z" fill="#ffffff" stroke="#0a0a0a" stroke-width="8" stroke-linejoin="round"/></svg>
+    </div>
+  </div>
+</div>
+<script type="module">
+export default function mount({ root, props }) {
+  let values = Object.assign({ line1: '愿每一位残友', pre: '都能', hl: '顺利', post: '出门' }, props || {});
+  const pop = root.querySelector('#pop');
+  const heart = root.querySelector('#heart');
+  const line1 = root.querySelector('#line1');
+  const line2 = root.querySelector('#line2');
+  const hl = root.querySelector('#hl');
+  const sp1 = root.querySelector('#sp1');
+  const sp2 = root.querySelector('#sp2');
+  const DURATION = 5.533;
+
+  const clamp01 = (x) => Math.max(0, Math.min(1, x));
+  const seg = (t, a, b) => clamp01((t - a) / (b - a));
+  const easeOutBack = (p, s) => {
+    const c = s === undefined ? 1.70158 : s;
+    const q = p - 1;
+    return 1 + (c + 1) * q * q * q + c * q * q;
+  };
+  const easeOutCubic = (p) => 1 - Math.pow(1 - p, 3);
+  const easeInCubic = (p) => p * p * p;
+
+  function render({ timeSeconds }) {
+    const t = Math.max(0, Math.min(DURATION, timeSeconds));
+    line1.textContent = values.line1;
+    hl.textContent = values.hl;
+    line2.innerHTML = '';
+    const s0 = document.createElement('span'); s0.textContent = values.pre;
+    const sh = document.createElement('span'); sh.className = 'hl'; sh.id = 'hl'; sh.textContent = values.hl;
+    const s1 = document.createElement('span'); s1.textContent = values.post;
+    line2.appendChild(s0); line2.appendChild(sh); line2.appendChild(s1);
+
+    const ex = easeInCubic(seg(t, DURATION - 0.42, DURATION - 0.02));
+    const p = seg(t, 0.0, 0.52);
+    const s = 0.55 + 0.45 * easeOutBack(p, 2.1);
+    const rise = (1 - easeOutCubic(p)) * 74;
+    const rot = 2 - 10 * easeOutCubic(p) + 6 * ex;
+    const bob = Math.sin(t * 2.0) * 3.2 * seg(t, 0.7, 1.1);
+    pop.style.opacity = String(seg(t, 0.0, 0.16) * (1 - ex));
+    pop.style.transform = `translateY(${(rise + bob - 22 * ex).toFixed(2)}px) rotate(${rot.toFixed(2)}deg) scale(${(s * (1 - 0.05 * ex)).toFixed(4)})`;
+
+    // heart pops in and beats
+    const ph = easeOutBack(seg(t, 0.26, 0.56), 2.8);
+    const beat = 1 + 0.14 * Math.pow(Math.max(0, Math.sin((t - 0.7) * 6.0)), 3) * seg(t, 0.7, 0.9);
+    heart.style.opacity = String(seg(t, 0.26, 0.38));
+    heart.style.transform = `rotate(${(-12 + 6 * Math.sin(t * 1.7)).toFixed(2)}deg) scale(${(Math.max(0, ph) * beat).toFixed(3)})`;
+
+    // highlight marker pops
+    const hb = easeOutBack(seg(t, 0.48, 0.74), 2.4);
+    if (sh) { sh.style.display = 'inline-block'; sh.style.transform = `rotate(-2deg) scale(${Math.max(0, hb).toFixed(3)})`; }
+
+    const a1 = easeOutBack(seg(t, 0.5, 0.78), 2.6);
+    sp1.style.opacity = String(seg(t, 0.5, 0.6) * (1 - ex));
+    sp1.style.transform = `rotate(${(t * 24).toFixed(1)}deg) scale(${Math.max(0, a1).toFixed(3)})`;
+    const a2 = easeOutBack(seg(t, 0.66, 0.92), 2.6);
+    sp2.style.opacity = String(seg(t, 0.66, 0.76) * (1 - ex));
+    sp2.style.transform = `rotate(${(-t * 30).toFixed(1)}deg) scale(${Math.max(0, a2).toFixed(3)})`;
+  }
+  render({ timeSeconds: 0 });
+  return {
+    update({ props: next }) { values = Object.assign({}, values, next || {}); },
+    render,
+    dispose() {}
+  };
+}
+</script>
+</body>
+</html>

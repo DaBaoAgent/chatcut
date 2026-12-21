@@ -1,0 +1,69 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; padding: 0; width: 420px; height: 300px; overflow: hidden; background: transparent; }
+  #stage { position: absolute; left: 0; top: 0; width: 420px; height: 300px; overflow: hidden; }
+  #svg { position: absolute; left: 0; top: 0; width: 420px; height: 300px; transform-origin: 50% 50%; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <svg id="svg" viewBox="0 0 420 300" xmlns="http://www.w3.org/2000/svg">
+    <path id="ring" d="" fill="none" stroke="#ff2536" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"></path>
+  </svg>
+</div>
+<script type="module">
+export default function mount({ root, props }) {
+  const svg = root.querySelector('#svg');
+  const ring = root.querySelector('#ring');
+  const DURATION = 0.9333; // 28 frames @30fps
+
+  // hand-drawn wobbly mid ellipse (above the caption band) for the walker body
+  const cx = 210, cy = 150, rx = 180, ry = 120, rot = -3 * Math.PI / 180;
+  const N = 96, a0 = -2.4, sweep = Math.PI * 2 * 1.07;
+  let d = '';
+  for (let i = 0; i <= N; i++) {
+    const u = i / N;
+    const th = a0 + sweep * u;
+    const wob = 1 + 0.022 * Math.sin(3 * th + 0.9) + 0.012 * Math.sin(6 * th + u * 4);
+    const ex = rx * wob * Math.cos(th), ey = ry * wob * Math.sin(th);
+    const X = cx + ex * Math.cos(rot) - ey * Math.sin(rot);
+    const Y = cy + ex * Math.sin(rot) + ey * Math.cos(rot);
+    d += (i === 0 ? 'M' : 'L') + X.toFixed(2) + ' ' + Y.toFixed(2);
+  }
+  ring.setAttribute('d', d);
+  const L = ring.getTotalLength();
+  ring.style.strokeDasharray = L.toFixed(2);
+  ring.style.strokeDashoffset = L.toFixed(2);
+
+  const clamp01 = (x) => Math.max(0, Math.min(1, x));
+  const seg = (t, a, b) => clamp01((t - a) / (b - a));
+  const easeOutCubic = (p) => 1 - Math.pow(1 - p, 3);
+  const easeOutBack = (p, s) => {
+    const c = s === undefined ? 1.70158 : s;
+    const q = p - 1;
+    return 1 + (c + 1) * q * q * q + c * q * q;
+  };
+
+  function render({ timeSeconds }) {
+    const t = Math.max(0, Math.min(DURATION, timeSeconds));
+    const draw = easeOutCubic(seg(t, 0.05, 0.46));
+    ring.style.strokeDashoffset = (L * (1 - draw)).toFixed(2);
+    const grow = 0.93 + 0.07 * easeOutBack(seg(t, 0.0, 0.24), 1.8);
+    const wob = Math.sin(t * 4.2) * 0.7 * seg(t, 0.5, 0.7);
+    const fade = seg(t, DURATION - 0.22, DURATION);
+    svg.style.opacity = String(clamp01(seg(t, 0.0, 0.06) * (1 - fade)));
+    svg.style.transform = 'scale(' + grow.toFixed(4) + ') rotate(' + wob.toFixed(2) + 'deg)';
+  }
+  render({ timeSeconds: 0 });
+  return {
+    update() {},
+    render,
+    dispose() {}
+  };
+}
+</script>
+</body>
+</html>

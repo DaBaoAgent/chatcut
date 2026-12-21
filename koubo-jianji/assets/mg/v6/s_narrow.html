@@ -1,0 +1,62 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; padding: 0; width: 200px; height: 200px; overflow: hidden; background: transparent; }
+  #stage { position: absolute; left: 0; top: 0; width: 200px; height: 200px; overflow: hidden; }
+  #svg { position: absolute; left: 0; top: 0; width: 200px; height: 200px; transform-origin: 50% 52%; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <svg id="svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <g id="walls">
+      <rect x="14" y="34" width="28" height="132" rx="11" fill="#ff5c4f" stroke="#fffdf4" stroke-width="5"/>
+      <rect x="158" y="34" width="28" height="132" rx="11" fill="#ff5c4f" stroke="#fffdf4" stroke-width="5"/>
+    </g>
+    <g id="arrL" fill="none" stroke="#35e6bd" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M56 100 L112 100"/><path d="M96 82 L114 100 L96 118"/>
+    </g>
+    <g id="arrR" fill="none" stroke="#ffe94a" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M144 100 L88 100"/><path d="M104 82 L86 100 L104 118"/>
+    </g>
+  </svg>
+</div>
+<script type="module">
+export default function mount({ root, props }) {
+  const svg = root.querySelector('#svg');
+  const arrL = root.querySelector('#arrL');
+  const arrR = root.querySelector('#arrR');
+  const DURATION = 1.5; // 45 frames @30fps
+
+  const clamp01 = (x) => Math.max(0, Math.min(1, x));
+  const seg = (t, a, b) => clamp01((t - a) / (b - a));
+  const easeOutCubic = (p) => 1 - Math.pow(1 - p, 3);
+  const easeOutBack = (p, s) => {
+    const c = s === undefined ? 1.70158 : s;
+    const q = p - 1;
+    return 1 + (c + 1) * q * q * q + c * q * q;
+  };
+  const easeInOutSine = (p) => -(Math.cos(Math.PI * p) - 1) / 2;
+
+  function render({ timeSeconds }) {
+    const t = Math.max(0, Math.min(DURATION, timeSeconds));
+    const p = seg(t, 0.0, 0.26);
+    const s = Math.max(0.01, 0.25 + 0.75 * easeOutBack(p, 2.6));
+    svg.style.opacity = String(clamp01(seg(t, 0.0, 0.07)));
+    svg.style.transform = 'scale(' + (s * 0.92).toFixed(4) + ')';
+    const q = easeInOutSine(seg(t, 0.18, 0.52));
+    const hold = seg(t, 0.52, DURATION - 0.2);
+    const push = q * 14 * (1 - 0.25 * Math.sin(hold * 14.0) * 0.5);
+    arrL.setAttribute('transform', 'translate(' + push.toFixed(2) + ' 0)');
+    arrR.setAttribute('transform', 'translate(' + (-push).toFixed(2) + ' 0)');
+    const fade = seg(t, DURATION - 0.2, DURATION);
+    root.querySelector('#stage').style.opacity = String(clamp01(1 - fade));
+  }
+  render({ timeSeconds: 0 });
+  return { update() {}, render, dispose() {} };
+}
+</script>
+</body>
+</html>

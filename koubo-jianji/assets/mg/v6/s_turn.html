@@ -1,0 +1,56 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; padding: 0; width: 200px; height: 190px; overflow: hidden; background: transparent; }
+  #stage { position: absolute; left: 0; top: 0; width: 200px; height: 190px; overflow: hidden; }
+  #svg { position: absolute; left: 0; top: 0; width: 200px; height: 190px; transform-origin: 50% 55%; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <svg id="svg" viewBox="0 0 200 190" xmlns="http://www.w3.org/2000/svg">
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M56 156 Q56 66 138 66" stroke="#ffffff" stroke-width="26" opacity="0.88"/>
+      <path d="M56 156 Q56 66 138 66" stroke="#ffe94a" stroke-width="13"/>
+    </g>
+    <g id="head">
+      <path d="M136 38 L182 66 L136 94 Z" fill="#ffe94a" stroke="#fffdf4" stroke-width="6" stroke-linejoin="round"/>
+    </g>
+    <circle cx="56" cy="156" r="13" fill="#35e6bd" stroke="#fffdf4" stroke-width="4.5"/>
+  </svg>
+</div>
+<script type="module">
+export default function mount({ root, props }) {
+  const svg = root.querySelector('#svg');
+  const head = root.querySelector('#head');
+  const DURATION = 1.6; // 48 frames @30fps
+
+  const clamp01 = (x) => Math.max(0, Math.min(1, x));
+  const seg = (t, a, b) => clamp01((t - a) / (b - a));
+  const easeOutCubic = (p) => 1 - Math.pow(1 - p, 3);
+  const easeOutBack = (p, s) => {
+    const c = s === undefined ? 1.70158 : s;
+    const q = p - 1;
+    return 1 + (c + 1) * q * q * q + c * q * q;
+  };
+  const easeInOutSine = (p) => -(Math.cos(Math.PI * p) - 1) / 2;
+
+  function render({ timeSeconds }) {
+    const t = Math.max(0, Math.min(DURATION, timeSeconds));
+    const p = seg(t, 0.0, 0.28);
+    const s = Math.max(0.01, 0.25 + 0.75 * easeOutBack(p, 2.4));
+    svg.style.opacity = String(clamp01(seg(t, 0.0, 0.07)));
+    svg.style.transform = 'rotate(' + (-6 + 6 * easeOutCubic(p)).toFixed(2) + 'deg) scale(' + (s * 0.88).toFixed(4) + ')';
+    const nudge = Math.sin(Math.max(0, t - 0.3) * 9.0) * 7 * seg(t, 0.3, 0.45);
+    head.setAttribute('transform', 'translate(' + nudge.toFixed(2) + ' 0)');
+    const fade = seg(t, DURATION - 0.2, DURATION);
+    root.querySelector('#stage').style.opacity = String(clamp01(1 - fade));
+  }
+  render({ timeSeconds: 0 });
+  return { update() {}, render, dispose() {} };
+}
+</script>
+</body>
+</html>

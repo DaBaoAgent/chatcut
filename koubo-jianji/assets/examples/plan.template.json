@@ -1,0 +1,99 @@
+{
+  "_note": "v6 口径（2026-12-19 固化）。koubo_cut.py 已把这些当默认：bgm.sourceIn 不写=32500000（副歌起，写 null 才从头播）；cover 默认用 assets/mg/v6/v4_cover_title.html 并进「封面标题」轨；主画面自动写美颜（beauty:false 关）；字幕 Noto Sans SC 400 0.064 白字无描边 + 重点词 #8ffbe6 1.28x。纯图形贴纸（assets/mg/v6/s_*.html、v3_*.html）不在本 plan 的 stickers 里，用 scripts/v6/ops.py 按口播词另外 push/adds。",
+
+  "cover": {
+    "name": "封面标题",
+    "kicker": "栏目/主题 · 一句话标签",
+    "line1": "第一行钩子",
+    "line2": "结论！",
+    "titleFont": "Xinqingnian Ti",
+    "startFrame": 0,
+    "durationFrames": 120,
+    "left": 0,
+    "top": 0,
+    "width": 1080,
+    "height": 1920
+  },
+  "baseColor": "#ffffff",
+  "hostColor": "#ffffff",
+  "hostCues": [
+    "提问卡片里出现的短语1",
+    "短语2"
+  ],
+  "caption": {
+    "catalogTemplateId": "62d84fbe-7cdd-4997-8dfa-d8ab98f14808",
+    "languageCode": "zh-Hans",
+    "layout": {
+      "left": 81,
+      "top": 1320,
+      "width": 918,
+      "height": 73
+    },
+    "shadow": "0px 4px 4px #000000",
+    "style": {
+      "fontFamily": "Noto Sans SC",
+      "fontWeight": "400",
+      "fontSize": 0.064
+    }
+  },
+  "_emphasisNote": "v6 重点词高亮不在 plan 里做：finish 重排字幕定稿后，用 scripts/v6/caps.py 给指定字幕卡加 style spans（颜色 #8ffbe6 薄荷绿，fontSizeScale 1.28，每卡≤4 字）",
+  "speechGainDb": -8,
+  "bgm": {
+    "assetId": "library:music:warm-vigil",
+    "decibelAdjustment": -10,
+    "fadeInDurationFrames": 30,
+    "fadeOutDurationFrames": 45,
+    "duckDepthDb": -7.5,
+    "sourceIn": 32500000
+  },
+  "beauty": {
+    "values": {
+      "磨皮": 35,
+      "美白": 20,
+      "匀肤": 25,
+      "祛黑眼圈": 20,
+      "祛法令纹": 12,
+      "亮眼": 15
+    }
+  },
+  "sfx": [
+    {
+      "assetId": "library:sound:airy-short-whoosh",
+      "fromFrame": 6,
+      "gainDb": -8
+    },
+    {
+      "assetId": "library:sound:ui-spring-pop",
+      "fromFrame": 126,
+      "gainDb": -10
+    }
+  ],
+  "stickers": [
+    {
+      "template": "sticker_stamp",
+      "name": "贴纸_关键词（旧文字模板，仅兜底；v6 用纯图形贴纸）",
+      "startFrame": 600,
+      "durationFrames": 90,
+      "left": 56,
+      "top": 252,
+      "width": 560,
+      "height": 360,
+      "props": {
+        "word": "关键词",
+        "pill": "划重点"
+      }
+    }
+  ],
+  "effects": [
+    {
+      "assetId": "curated:fx-gilded-confetti-drift",
+      "type": "pixel-effect",
+      "propertyOverrides": {
+        "flakeCount": 0.7
+      },
+      "startFrame": 533,
+      "durationFrames": 100,
+      "_note": "时间线特效（带 startFrame 即进「画面特效」轨）；startFrame = 总帧数 − 67；v6 不加提问问号 builtin 特效"
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; padding: 0; width: 240px; height: 250px; overflow: hidden; background: transparent; }
+  #stage { position: absolute; left: 0; top: 0; width: 240px; height: 250px; overflow: hidden; }
+  .emo { position: absolute; font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif; line-height: 1; transform-origin: 50% 55%; filter: drop-shadow(0 5px 5px rgba(0,0,0,0.20)); }
+  #q1 { left: 30px; top: 78px; font-size: 132px; }
+  #q2 { left: 146px; top: 6px; font-size: 68px; }
+  #q3 { left: 176px; top: 132px; font-size: 52px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <span class="emo" id="q1">❓</span>
+  <span class="emo" id="q2">❓</span>
+  <span class="emo" id="q3">❓</span>
+</div>
+<script type="module">
+export default function mount({ root, props }) {
+  const stage = root.querySelector('#stage');
+  const qs = [root.querySelector('#q1'), root.querySelector('#q2'), root.querySelector('#q3')];
+  const base = [1.0, 1.0, 1.0];
+  const DURATION = 1.8; // 54 frames @30fps
+
+  const clamp01 = (x) => Math.max(0, Math.min(1, x));
+  const seg = (t, a, b) => clamp01((t - a) / (b - a));
+  const easeOutCubic = (p) => 1 - Math.pow(1 - p, 3);
+  const easeOutBack = (p, s) => {
+    const c = s === undefined ? 1.70158 : s;
+    const q = p - 1;
+    return 1 + (c + 1) * q * q * q + c * q * q;
+  };
+  const easeInOutSine = (p) => -(Math.cos(Math.PI * p) - 1) / 2;
+
+  function render({ timeSeconds }) {
+    const t = Math.max(0, Math.min(DURATION, timeSeconds));
+    const delays = [0.0, 0.14, 0.26];
+    const dirs = [1, -1, 1];
+    for (let i = 0; i < 3; i++) {
+      const d = delays[i];
+      const p = seg(t, d, d + 0.30);
+      const s = Math.max(0.01, (0.2 + 0.8 * easeOutBack(p, 2.8)) * base[i]);
+      const bob = Math.sin(t * 4.0 + i * 1.3) * 9 * seg(t, d + 0.25, d + 0.5);
+      const rot = dirs[i] * (18 - 18 * easeOutCubic(p)) + Math.sin(t * 3.6 + i * 0.8) * 7 * seg(t, d + 0.25, d + 0.5);
+      qs[i].style.opacity = String(clamp01(seg(t, d, d + 0.08)));
+      qs[i].style.transform = 'translateY(' + bob.toFixed(2) + 'px) rotate(' + rot.toFixed(2) + 'deg) scale(' + s.toFixed(4) + ')';
+    }
+    const fade = seg(t, DURATION - 0.22, DURATION);
+    stage.style.opacity = String(clamp01(1 - fade));
+  }
+  render({ timeSeconds: 0 });
+  return { update() {}, render, dispose() {} };
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!doctype html>
+<html>
+<head>
+<style>
+  html, body { margin: 0; padding: 0; width: 560px; height: 360px; overflow: hidden; background: transparent; }
+  .stage { position: absolute; left: 0; top: 0; width: 560px; height: 360px; overflow: hidden;
+    font-family: "Xinqingnian Ti", "Noto Sans SC", sans-serif; }
+  .stamp { position: absolute; left: 10px; top: 8px; width: 540px; height: 336px; box-sizing: border-box;
+    background: #fffdf5; border: 9px solid #101010; border-radius: 28px;
+    box-shadow: 11px 13px 0 rgba(0,0,0,0.36); transform-origin: 50% 55%; opacity: 0; }
+  .frame { position: absolute; left: 15px; top: 15px; right: 15px; bottom: 15px; border: 7px solid #e8302a; border-radius: 16px; }
+  .frame2 { position: absolute; left: 27px; top: 27px; right: 27px; bottom: 27px; border: 2px solid #e8302a; border-radius: 9px; opacity: 0.8; }
+  .word { position: absolute; left: 0; top: 42px; width: 100%; text-align: center; white-space: nowrap;
+    font-size: 132px; line-height: 1.05; color: #e8302a; letter-spacing: 8px; }
+  .pill { position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%);
+    background: #e8302a; color: #fffdf5; font-family: "Noto Sans SC", sans-serif; font-weight: 900;
+    font-size: 40px; line-height: 1.3; letter-spacing: 7px; white-space: nowrap;
+    padding: 5px 28px 7px 34px; border-radius: 10px; }
+  .spark { position: absolute; opacity: 0; }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="stamp" id="stamp">
+    <div class="frame"></div>
+    <div class="frame2"></div>
+    <div class="word" id="word">双碟刹</div>
+    <div class="pill" id="pill">安全加码</div>
+  </div>
+  <div class="spark" id="sp1" style="left: 486px; top: -6px;">
+    <svg width="70" height="70" viewBox="0 0 78 78"><path d="M39 2 C 42 24, 50 32, 76 39 C 50 46, 42 54, 39 76 C 36 54, 28 46, 2 39 C 28 32, 36 24, 39 2 Z" fill="#ffe20a" stroke="#0a0a0a" stroke-width="7" stroke-linejoin="round"/></svg>
+  </div>
+  <div class="spark" id="sp2" style="left: 4px; top: 292px;">
+    <svg width="46" height="46" viewBox="0 0 78 78"><path d="M39 2 C 42 24, 50 32, 76 39 C 50 46, 42 54, 39 76 C 36 54, 28 46, 2 39 C 28 32, 36 24, 39 2 Z" fill="#ffe20a" stroke="#0a0a0a" stroke-width="8" stroke-linejoin="round"/></svg>
+  </div>
+</div>
+<script type="module">
+export default function mount({ root, props }) {
+  let values = Object.assign({ word: '双碟刹', pill: '安全加码' }, props || {});
+  const stamp = root.querySelector('#stamp');
+  const word = root.querySelector('#word');
+  const pill = root.querySelector('#pill');
+  const sp1 = root.querySelector('#sp1');
+  const sp2 = root.querySelector('#sp2');
+  const DURATION = 2.867;
+
+  const clamp01 = (x) => Math.max(0, Math.min(1, x));
+  const seg = (t, a, b) => clamp01((t - a) / (b - a));
+  const easeOutCubic = (p) => 1 - Math.pow(1 - p, 3);
+  const easeInCubic = (p) => p * p * p;
+  const easeOutBack = (p, s) => {
+    const c = s === undefined ? 1.70158 : s;
+    const q = p - 1;
+    return 1 + (c + 1) * q * q * q + c * q * q;
+  };
+
+  function render({ timeSeconds }) {
+    const t = Math.max(0, Math.min(DURATION, timeSeconds));
+    word.textContent = values.word;
+    pill.textContent = values.pill;
+    const ex = easeInCubic(seg(t, DURATION - 0.25, DURATION));
+
+    // slam-down entrance
+    let s, op;
+    if (t < 0.09) {
+      const p = seg(t, 0.0, 0.09);
+      s = 2.7 - 1.1 * p;
+      op = p;
+    } else if (t < 0.22) {
+      const p = easeOutCubic(seg(t, 0.09, 0.22));
+      s = 1.6 - 0.68 * p; // 1.6 -> 0.92
+      op = 1;
+    } else {
+      const p = easeOutBack(seg(t, 0.22, 0.36), 2.2);
+      s = 0.92 + 0.08 * p;
+      op = 1;
+    }
+    // impact shake
+    const tau = t - 0.19;
+    let dx = 0, dy = 0;
+    if (tau > 0 && tau < 0.45) {
+      const env = Math.exp(-tau * 13);
+      dx = 9 * env * Math.sin(tau * 92);
+      dy = 7 * env * Math.cos(tau * 78);
+    }
+    const breathe = 1 + 0.012 * Math.sin(t * 4.0) * seg(t, 0.4, 0.8);
+    const rot = -6 + 12 * easeOutCubic(seg(t, 0.0, 0.2)) + 12 * ex;
+    stamp.style.opacity = String(op * (1 - ex));
+    stamp.style.transform = `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px) rotate(${rot.toFixed(2)}deg) scale(${(s * breathe * (1 - 0.12 * ex)).toFixed(4)})`;
+
+    // little accent sparkles pop after impact
+    const a1 = easeOutBack(seg(t, 0.26, 0.52), 2.6);
+    sp1.style.opacity = String(seg(t, 0.26, 0.36) * (1 - ex));
+    sp1.style.transform = `rotate(${(t * 30).toFixed(1)}deg) scale(${Math.max(0, a1).toFixed(3)})`;
+    const a2 = easeOutBack(seg(t, 0.40, 0.64), 2.6);
+    sp2.style.opacity = String(seg(t, 0.40, 0.50) * (1 - ex));
+    sp2.style.transform = `rotate(${(-t * 40).toFixed(1)}deg) scale(${Math.max(0, a2).toFixed(3)})`;
+  }
+  render({ timeSeconds: 0 });
+  return {
+    update({ props: next }) { values = Object.assign({}, values, next || {}); },
+    render,
+    dispose() {}
+  };
+}
+</script>
+</body>
+</html>

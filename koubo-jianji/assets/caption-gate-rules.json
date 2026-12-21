@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "maxCjkChars": 12,
+  "forbiddenPhrases": [
+    {
+      "pattern": "能不做就不做",
+      "replace": "能不坐就不坐",
+      "note": "坐轮椅语境：坐/做同音误识别；用户已明确纠正"
+    },
+    {
+      "pattern": "做轮椅",
+      "replace": "坐轮椅",
+      "note": "坐轮椅的「坐」误写成「做」"
+    },
+    {
+      "pattern": "做电动轮椅",
+      "replace": "坐电动轮椅",
+      "note": "坐电动轮椅的「坐」误写成「做」"
+    },
+    {
+      "pattern": "做运动轮椅",
+      "replace": "坐运动轮椅",
+      "note": "坐运动轮椅的「坐」误写成「做」"
+    },
+    {
+      "pattern": "做这个运动轮椅",
+      "replace": "坐这个运动轮椅",
+      "note": "坐这个运动轮椅的「坐」误写成「做」"
+    },
+    {
+      "pattern": "做着轮椅",
+      "replace": "坐着轮椅",
+      "note": "坐着轮椅的「坐」误写成「做」"
+    },
+    {
+      "pattern": "蚕友",
+      "replace": "残友",
+      "note": "残友的「残」被 ASR 误识别为「蚕」"
+    },
+    {
+      "pattern": "双铁砂",
+      "replace": "双碟刹",
+      "note": "双碟刹的 ASR 误识别"
+    },
+    {
+      "pattern": "双碟砂",
+      "replace": "双碟刹",
+      "note": "双碟刹的 ASR 误识别"
+    },
+    {
+      "pattern": "手掌一吹",
+      "replace": "手掌一推",
+      "note": "手掌一推的「推」被 ASR 误识别为「吹」"
+    },
+    {
+      "pattern": "翘伦",
+      "replace": "翘轮",
+      "note": "轮椅翘轮的「轮」误写成「伦」"
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; padding: 0; width: 140px; height: 180px; overflow: hidden; background: transparent; }
+  #stage { position: absolute; left: 0; top: 0; width: 140px; height: 180px; overflow: hidden; }
+  #svg { position: absolute; left: 0; top: 0; width: 140px; height: 180px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <svg id="svg" viewBox="0 0 140 180" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <g id="drop">
+        <path d="M0 -30 C 14 -8 22 4 22 14 A 22 22 0 1 1 -22 14 C -22 4 -14 -8 0 -30 Z" fill="#3fb6ff" stroke="#fffdf4" stroke-width="4.5" stroke-linejoin="round"/>
+        <ellipse cx="-8" cy="12" rx="5" ry="8" fill="#d6f2ff" opacity="0.9"/>
+      </g>
+    </defs>
+    <g id="d1"><use href="#drop" transform="translate(64 86)"/></g>
+    <g id="d2"><use href="#drop" transform="translate(108 46) scale(0.56)"/></g>
+    <g id="d3"><use href="#drop" transform="translate(28 42) scale(0.5)"/></g>
+  </svg>
+</div>
+<script type="module">
+export default function mount({ root, props }) {
+  const stage = root.querySelector('#stage');
+  const d1 = root.querySelector('#d1');
+  const d2 = root.querySelector('#d2');
+  const d3 = root.querySelector('#d3');
+  const DURATION = 1.5; // 45 frames @30fps
+
+  const clamp01 = (x) => Math.max(0, Math.min(1, x));
+  const seg = (t, a, b) => clamp01((t - a) / (b - a));
+  const easeOutCubic = (p) => 1 - Math.pow(1 - p, 3);
+  const easeOutBack = (p, s) => {
+    const c = s === undefined ? 1.70158 : s;
+    const q = p - 1;
+    return 1 + (c + 1) * q * q * q + c * q * q;
+  };
+  const easeInOutSine = (p) => -(Math.cos(Math.PI * p) - 1) / 2;
+
+  function drip(el, t, delay, x, y) {
+    const p = seg(t, delay, delay + 0.26);
+    const s = Math.max(0.01, 0.2 + 0.8 * easeOutBack(p, 2.6));
+    const fall = Math.sin(Math.max(0, t - delay) * 7.0) * 9 * seg(t, delay + 0.2, delay + 0.4);
+    el.style.opacity = String(clamp01(seg(t, delay, delay + 0.07)));
+    el.style.transform = 'translate(' + x + 'px,' + (y + fall).toFixed(2) + 'px) scale(' + s.toFixed(4) + ')';
+  }
+  function render({ timeSeconds }) {
+    const t = Math.max(0, Math.min(DURATION, timeSeconds));
+    drip(d1, t, 0.0, 0, 0);
+    drip(d2, t, 0.14, 0, 0);
+    drip(d3, t, 0.26, 0, 0);
+    const fade = seg(t, DURATION - 0.2, DURATION);
+    stage.style.opacity = String(clamp01(1 - fade));
+  }
+  render({ timeSeconds: 0 });
+  return { update() {}, render, dispose() {} };
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; padding: 0; width: 240px; height: 200px; overflow: hidden; background: transparent; }
+  #stage { position: absolute; left: 0; top: 0; width: 240px; height: 200px; overflow: hidden; }
+  #svg { position: absolute; left: 0; top: 0; width: 240px; height: 200px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <svg id="svg" viewBox="0 0 240 200" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <g id="foot">
+        <ellipse cx="0" cy="-8" rx="19" ry="29" fill="#ffe94a" stroke="#fffdf4" stroke-width="4.5"/>
+        <ellipse cx="0" cy="24" rx="14" ry="13" fill="#ffe94a" stroke="#fffdf4" stroke-width="4.5"/>
+        <circle cx="-13" cy="-42" r="8.5" fill="#ffe94a" stroke="#fffdf4" stroke-width="3.5"/>
+        <circle cx="-2" cy="-49" r="6" fill="#ffe94a" stroke="#fffdf4" stroke-width="3.5"/>
+        <circle cx="8" cy="-48" r="5.4" fill="#ffe94a" stroke="#fffdf4" stroke-width="3.5"/>
+        <circle cx="17" cy="-43" r="4.8" fill="#ffe94a" stroke="#fffdf4" stroke-width="3.5"/>
+        <circle cx="24" cy="-36" r="4.2" fill="#ffe94a" stroke="#fffdf4" stroke-width="3.5"/>
+      </g>
+    </defs>
+    <g id="f1"><use href="#foot" transform="translate(72 86) rotate(-14)"/></g>
+    <g id="f2"><use href="#foot" transform="translate(166 128) rotate(12)"/></g>
+    <g id="f3"><use href="#foot" transform="translate(52 158) rotate(-10) scale(0.72)" opacity="0.9"/></g>
+  </svg>
+</div>
+<script type="module">
+export default function mount({ root, props }) {
+  const stage = root.querySelector('#stage');
+  const f1 = root.querySelector('#f1');
+  const f2 = root.querySelector('#f2');
+  const f3 = root.querySelector('#f3');
+  const DURATION = 1.9; // 57 frames @30fps
+
+  const clamp01 = (x) => Math.max(0, Math.min(1, x));
+  const seg = (t, a, b) => clamp01((t - a) / (b - a));
+  const easeOutCubic = (p) => 1 - Math.pow(1 - p, 3);
+  const easeOutBack = (p, s) => {
+    const c = s === undefined ? 1.70158 : s;
+    const q = p - 1;
+    return 1 + (c + 1) * q * q * q + c * q * q;
+  };
+  const easeInOutSine = (p) => -(Math.cos(Math.PI * p) - 1) / 2;
+
+  function step(el, t, delay, cx, cy) {
+    const p = seg(t, delay, delay + 0.28);
+    const s = Math.max(0.01, 0.2 + 0.8 * easeOutBack(p, 2.8)) * (1 + 0.05 * Math.sin(t * 9.0 + delay * 9));
+    const sink = (1 - easeOutCubic(seg(t, delay, delay + 0.16))) * -16;
+    el.style.opacity = String(clamp01(seg(t, delay, delay + 0.07)));
+    el.style.transform = 'translate(' + cx + 'px,' + (cy + sink).toFixed(2) + 'px) scale(' + s.toFixed(4) + ')';
+    el.style.transformOrigin = '0 0';
+  }
+  function render({ timeSeconds }) {
+    const t = Math.max(0, Math.min(DURATION, timeSeconds));
+    step(f1, t, 0.02, 0, 0);
+    step(f2, t, 0.42, 0, 0);
+    step(f3, t, 0.84, 0, 0);
+    const fade = seg(t, DURATION - 0.22, DURATION);
+    stage.style.opacity = String(clamp01(1 - fade));
+  }
+  render({ timeSeconds: 0 });
+  return { update() {}, render, dispose() {} };
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; padding: 0; width: 220px; height: 220px; overflow: hidden; background: transparent; }
+  #stage { position: absolute; left: 0; top: 0; width: 220px; height: 220px; overflow: hidden; }
+  #svg { position: absolute; left: 0; top: 0; width: 220px; height: 220px; transform-origin: 50% 50%; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <svg id="svg" viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg">
+    <g id="under" fill="none" stroke="#ffffff" stroke-width="27" stroke-linecap="round" stroke-linejoin="round" opacity="0.9">
+      <path id="uArcA" d=""></path>
+      <path id="uArcB" d=""></path>
+      <path id="uHeadA" d=""></path>
+      <path id="uHeadB" d=""></path>
+    </g>
+    <g id="spin" fill="none" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">
+      <path id="arcA" d="" stroke="#35e6bd"></path>
+      <path id="arcB" d="" stroke="#ffe94a"></path>
+      <path id="headA" d="" stroke="#35e6bd"></path>
+      <path id="headB" d="" stroke="#ffe94a"></path>
+    </g>
+  </svg>
+</div>
+<script type="module">
+export default function mount({ root, props }) {
+  const svg = root.querySelector('#svg');
+  const DURATION = 1.8; // 54 frames @30fps
+  const cx = 110, cy = 110, R = 62;
+  const rad = Math.PI / 180;
+  const pt = (a) => [cx + R * Math.cos(a * rad), cy + R * Math.sin(a * rad)];
+  function arcPath(a0, a1) {
+    let d = '';
+    const n = Math.max(8, Math.round(Math.abs(a1 - a0) / 1.5));
+    for (let i = 0; i <= n; i++) {
+      const u = i / n;
+      const a = a0 + (a1 - a0) * u;
+      const r = R + 1.0 * Math.sin(a * 2.2 + 1.1);
+      const x = cx + r * Math.cos(a * rad), y = cy + r * Math.sin(a * rad);
+      d += (i === 0 ? 'M' : 'L') + x.toFixed(2) + ' ' + y.toFixed(2);
+    }
+    return d;
+  }
+  function headPath(aEnd, dirDeg) {
+    const [ex, ey] = pt(aEnd);
+    const d1 = (dirDeg + 142) * rad, d2 = (dirDeg - 142) * rad, len = 30;
+    const p1 = [ex + len * Math.cos(d1), ey + len * Math.sin(d1)];
+    const p2 = [ex + len * Math.cos(d2), ey + len * Math.sin(d2)];
+    return 'M' + p1[0].toFixed(2) + ' ' + p1[1].toFixed(2) + 'L' + ex.toFixed(2) + ' ' + ey.toFixed(2) + 'L' + p2[0].toFixed(2) + ' ' + p2[1].toFixed(2);
+  }
+  const dA = arcPath(196, 344), hA = headPath(344, 344 + 90);
+  const dB = arcPath(16, 164), hB = headPath(164, 164 + 90);
+  for (const id of ['#arcA', '#uArcA']) root.querySelector(id).setAttribute('d', dA);
+  for (const id of ['#headA', '#uHeadA']) root.querySelector(id).setAttribute('d', hA);
+  for (const id of ['#arcB', '#uArcB']) root.querySelector(id).setAttribute('d', dB);
+  for (const id of ['#headB', '#uHeadB']) root.querySelector(id).setAttribute('d', hB);
+
+  const clamp01 = (x) => Math.max(0, Math.min(1, x));
+  const seg = (t, a, b) => clamp01((t - a) / (b - a));
+  const easeOutCubic = (p) => 1 - Math.pow(1 - p, 3);
+  const easeOutBack = (p, s) => {
+    const c = s === undefined ? 1.70158 : s;
+    const q = p - 1;
+    return 1 + (c + 1) * q * q * q + c * q * q;
+  };
+  const easeInOutSine = (p) => -(Math.cos(Math.PI * p) - 1) / 2;
+
+  function render({ timeSeconds }) {
+    const t = Math.max(0, Math.min(DURATION, timeSeconds));
+    const pIn = seg(t, 0.0, 0.28);
+    const s = (0.3 + 0.7 * easeOutBack(pIn, 2.4)) * (1 + 0.04 * Math.sin(t * 7.0) * seg(t, 0.3, 0.5));
+    const rot = -70 + 70 * easeOutCubic(pIn) + 400 * easeOutCubic(seg(t, 0.20, DURATION - 0.10));
+    svg.style.opacity = String(clamp01(seg(t, 0.0, 0.06)));
+    svg.style.transform = 'rotate(' + rot.toFixed(2) + 'deg) scale(' + Math.max(0.01, s * 0.86).toFixed(4) + ')';
+    const fade = seg(t, DURATION - 0.22, DURATION);
+    root.querySelector('#stage').style.opacity = String(clamp01(1 - fade));
+  }
+  render({ timeSeconds: 0 });
+  return { update() {}, render, dispose() {} };
+}
+</script>
+</body>
+</html>

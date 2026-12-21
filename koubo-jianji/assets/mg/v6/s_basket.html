@@ -1,0 +1,53 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; padding: 0; width: 184px; height: 177px; overflow: hidden; background: transparent; }
+  #stage { position: absolute; left: 0; top: 0; width: 184px; height: 177px; overflow: hidden; }
+  .emo { position: absolute; font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif; line-height: 1; }
+  #main { left: 28px; top: 13px; font-size: 128px; transform-origin: 50% 58%; filter: drop-shadow(0 5px 5px rgba(0,0,0,0.20)); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <span class="emo" id="main">🧺</span>
+</div>
+<script type="module">
+export default function mount({ root, props }) {
+  const stage = root.querySelector('#stage');
+  const main = root.querySelector('#main');
+  const DURATION = 1.6; // 48 frames @30fps
+
+  const clamp01 = (x) => Math.max(0, Math.min(1, x));
+  const seg = (t, a, b) => clamp01((t - a) / (b - a));
+  const easeOutCubic = (p) => 1 - Math.pow(1 - p, 3);
+  const easeOutBack = (p, s) => {
+    const c = s === undefined ? 1.70158 : s;
+    const q = p - 1;
+    return 1 + (c + 1) * q * q * q + c * q * q;
+  };
+  const easeInOutSine = (p) => -(Math.cos(Math.PI * p) - 1) / 2;
+
+
+  function render({ timeSeconds }) {
+    const t = Math.max(0, Math.min(DURATION, timeSeconds));
+    const p = seg(t, 0.0, 0.30);
+    const s = Math.max(0.01, 0.2 + 0.8 * easeOutBack(p, 2.8));
+    const rot = -16 + 16 * easeOutCubic(p) + Math.sin(t * 4.2 + 0.6) * 4.5 * seg(t, 0.32, 0.55);
+    const bob = Math.sin(t * 4.6) * 6 * seg(t, 0.3, 0.55);
+    main.style.opacity = String(clamp01(seg(t, 0.0, 0.08)));
+    main.style.transform = 'translateY(' + bob.toFixed(2) + 'px) rotate(' + rot.toFixed(2) + 'deg) scale(' + s.toFixed(4) + ')';
+    const fade = seg(t, DURATION - 0.22, DURATION);
+    stage.style.opacity = String(clamp01(1 - fade));
+  }
+  render({ timeSeconds: 0 });
+  return {
+    update() {},
+    render,
+    dispose() {}
+  };
+}
+</script>
+</body>
+</html>

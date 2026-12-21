@@ -1,0 +1,70 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; padding: 0; width: 290px; height: 150px; overflow: hidden; background: transparent; }
+  #stage { position: absolute; left: 0; top: 0; width: 290px; height: 150px; overflow: hidden; }
+  .emo { position: absolute; font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif; line-height: 1; }
+  #gp { left: 4px; top: 14px; font-size: 116px; transform-origin: 50% 82%; filter: drop-shadow(0 5px 5px rgba(0,0,0,0.20)); }
+  #gm { left: 150px; top: 14px; font-size: 116px; transform-origin: 50% 82%; filter: drop-shadow(0 5px 5px rgba(0,0,0,0.20)); }
+  #heart { position: absolute; left: 0; top: 0; width: 290px; height: 150px; overflow: visible; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <span class="emo" id="gp">👴</span>
+  <span class="emo" id="gm">👵</span>
+  <svg id="heart" viewBox="0 0 290 150" xmlns="http://www.w3.org/2000/svg">
+    <g id="hg">
+      <path d="M145 46 C145 36 132 30 126 40 C120 30 107 36 107 46 C107 58 126 66 126 72 C126 66 145 58 145 46 Z" fill="#ff3b5c" stroke="#fffdf4" stroke-width="4.5" stroke-linejoin="round"></path>
+    </g>
+  </svg>
+</div>
+<script type="module">
+export default function mount({ root, props }) {
+  const stage = root.querySelector('#stage');
+  const gp = root.querySelector('#gp');
+  const gm = root.querySelector('#gm');
+  const hg = root.querySelector('#hg');
+  const DURATION = 1.3333; // 40 frames @30fps
+
+  const clamp01 = (x) => Math.max(0, Math.min(1, x));
+  const seg = (t, a, b) => clamp01((t - a) / (b - a));
+  const easeOutCubic = (p) => 1 - Math.pow(1 - p, 3);
+  const easeOutBack = (p, s) => {
+    const c = s === undefined ? 1.70158 : s;
+    const q = p - 1;
+    return 1 + (c + 1) * q * q * q + c * q * q;
+  };
+
+  function pop(el, t, delay, dir) {
+    const p = seg(t, delay, delay + 0.30);
+    const s = Math.max(0.01, 0.25 + 0.75 * easeOutBack(p, 2.6));
+    const rot = dir * (-18 + 18 * easeOutCubic(p)) + Math.sin(t * 3.4 + (dir > 0 ? 0 : 1.4)) * 3.6 * seg(t, delay + 0.28, delay + 0.5);
+    const bob = Math.sin(t * 4.6 + (dir > 0 ? 0 : 1.2)) * 5 * seg(t, delay + 0.28, delay + 0.5);
+    el.style.opacity = String(clamp01(seg(t, delay, delay + 0.08)));
+    el.style.transform = 'translateY(' + bob.toFixed(2) + 'px) rotate(' + rot.toFixed(2) + 'deg) scale(' + s.toFixed(4) + ')';
+  }
+
+  function render({ timeSeconds }) {
+    const t = Math.max(0, Math.min(DURATION, timeSeconds));
+    pop(gp, t, 0.00, 1);
+    pop(gm, t, 0.10, -1);
+    const ph = seg(t, 0.30, 0.52);
+    const hs = Math.max(0.01, (0.2 + 0.8 * easeOutBack(ph, 2.6)) * (1 + 0.13 * Math.sin(t * 8.0)));
+    hg.setAttribute('transform', 'translate(126 54) scale(' + hs.toFixed(3) + ') translate(-126 -54)');
+    hg.style.opacity = String(ph);
+    const fade = seg(t, DURATION - 0.22, DURATION);
+    stage.style.opacity = String(clamp01(1 - fade));
+  }
+  render({ timeSeconds: 0 });
+  return {
+    update() {},
+    render,
+    dispose() {}
+  };
+}
+</script>
+</body>
+</html>

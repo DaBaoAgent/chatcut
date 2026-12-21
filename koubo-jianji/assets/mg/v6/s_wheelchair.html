@@ -1,0 +1,82 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; padding: 0; width: 230px; height: 230px; overflow: hidden; background: transparent; }
+  #stage { position: absolute; left: 0; top: 0; width: 230px; height: 230px; overflow: hidden; }
+  #svg { position: absolute; left: 0; top: 0; width: 230px; height: 230px; transform-origin: 50% 50%; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <svg id="svg" viewBox="0 0 230 230" xmlns="http://www.w3.org/2000/svg">
+    <g id="wc">
+      <g id="wheel">
+        <circle cx="126" cy="138" r="54" fill="none" stroke="#2b3a55" stroke-width="10"/>
+        <g id="spokes" stroke="#2b3a55" stroke-width="5" stroke-linecap="round">
+          <line x1="126" y1="90" x2="126" y2="186"/>
+          <line x1="78" y1="138" x2="174" y2="138"/>
+          <line x1="92" y1="104" x2="160" y2="172"/>
+          <line x1="160" y1="104" x2="92" y2="172"/>
+        </g>
+        <circle cx="126" cy="138" r="10" fill="#35e6bd" stroke="#fffdf4" stroke-width="3"/>
+      </g>
+      <g fill="none" stroke="#ff5c4f" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M150 44 L150 112"/>
+        <path d="M150 44 L178 44"/>
+        <path d="M84 112 L154 112"/>
+        <path d="M84 112 L48 164"/>
+        <path d="M48 164 L100 164"/>
+      </g>
+      <circle cx="48" cy="182" r="21" fill="none" stroke="#2b3a55" stroke-width="8.5"/>
+      <circle cx="48" cy="182" r="5" fill="#ffe94a"/>
+    </g>
+    <g id="st1" transform="translate(190 52) scale(1.15)">
+      <path d="M0 -13 L3.4 -3.4 L13 0 L3.4 3.4 L0 13 L-3.4 3.4 L-13 0 L-3.4 -3.4 Z" fill="#ffe94a" stroke="#fffdf4" stroke-width="2.5" stroke-linejoin="round"/>
+    </g>
+    <g id="st2" transform="translate(28 68) scale(0.8)">
+      <path d="M0 -13 L3.4 -3.4 L13 0 L3.4 3.4 L0 13 L-3.4 3.4 L-13 0 L-3.4 -3.4 Z" fill="#ffe94a" stroke="#fffdf4" stroke-width="2.5" stroke-linejoin="round"/>
+    </g>
+  </svg>
+</div>
+<script type="module">
+export default function mount({ root, props }) {
+  const svg = root.querySelector('#svg');
+  const spokes = root.querySelector('#spokes');
+  const st1 = root.querySelector('#st1');
+  const st2 = root.querySelector('#st2');
+  const DURATION = 1.9; // 57 frames @30fps
+
+  const clamp01 = (x) => Math.max(0, Math.min(1, x));
+  const seg = (t, a, b) => clamp01((t - a) / (b - a));
+  const easeOutCubic = (p) => 1 - Math.pow(1 - p, 3);
+  const easeOutBack = (p, s) => {
+    const c = s === undefined ? 1.70158 : s;
+    const q = p - 1;
+    return 1 + (c + 1) * q * q * q + c * q * q;
+  };
+  const easeInOutSine = (p) => -(Math.cos(Math.PI * p) - 1) / 2;
+
+  function render({ timeSeconds }) {
+    const t = Math.max(0, Math.min(DURATION, timeSeconds));
+    const p = seg(t, 0.0, 0.32);
+    const s = Math.max(0.01, 0.2 + 0.8 * easeOutBack(p, 2.4));
+    const bob = Math.sin(t * 4.4) * 6 * seg(t, 0.32, 0.55);
+    const rot = -8 + 8 * easeOutCubic(p) + Math.sin(t * 4.0) * 2.5 * seg(t, 0.32, 0.55);
+    svg.style.opacity = String(clamp01(seg(t, 0.0, 0.08)));
+    svg.style.transform = 'translateY(' + bob.toFixed(2) + 'px) rotate(' + rot.toFixed(2) + 'deg) scale(' + (s * 0.9).toFixed(4) + ')';
+    const deg = t * 210;
+    spokes.setAttribute('transform', 'rotate(' + deg.toFixed(2) + ' 126 138)');
+    const tw = 0.75 + 0.35 * (0.5 + 0.5 * Math.sin(t * 10.0));
+    st1.setAttribute('transform', 'translate(190 52) scale(' + (1.15 * tw).toFixed(3) + ') rotate(' + (Math.sin(t * 5.0) * 20).toFixed(1) + ')');
+    st2.setAttribute('transform', 'translate(28 68) scale(' + (0.8 * (1.5 - tw)).toFixed(3) + ') rotate(' + (Math.sin(t * 5.0 + 1.2) * 20).toFixed(1) + ')');
+    const fade = seg(t, DURATION - 0.22, DURATION);
+    root.querySelector('#stage').style.opacity = String(clamp01(1 - fade));
+  }
+  render({ timeSeconds: 0 });
+  return { update() {}, render, dispose() {} };
+}
+</script>
+</body>
+</html>

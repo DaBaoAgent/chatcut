@@ -1,0 +1,69 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; padding: 0; width: 270px; height: 190px; overflow: hidden; background: transparent; }
+  #stage { position: absolute; left: 0; top: 0; width: 270px; height: 190px; overflow: hidden; }
+  #wrap { position: absolute; left: 0; top: 0; width: 270px; height: 190px; }
+  .emo { position: absolute; font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif; line-height: 1; }
+  #car { left: 76px; top: 32px; font-size: 118px; filter: drop-shadow(0 6px 6px rgba(0,0,0,0.22)); transform-origin: 50% 60%; }
+  #puff { left: 4px; top: 74px; font-size: 64px; }
+  #puff2 { left: 6px; top: 118px; font-size: 42px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="wrap">
+    <span class="emo" id="puff">💨</span>
+    <span class="emo" id="puff2">💨</span>
+    <span class="emo" id="car">🚗</span>
+  </div>
+</div>
+<script type="module">
+export default function mount({ root, props }) {
+  const wrap = root.querySelector('#wrap');
+  const car = root.querySelector('#car');
+  const puff = root.querySelector('#puff');
+  const puff2 = root.querySelector('#puff2');
+  const DURATION = 1.9333; // 58 frames @30fps
+
+  const clamp01 = (x) => Math.max(0, Math.min(1, x));
+  const seg = (t, a, b) => clamp01((t - a) / (b - a));
+  const easeOutBack = (p, s) => {
+    const c = s === undefined ? 1.70158 : s;
+    const q = p - 1;
+    return 1 + (c + 1) * q * q * q + c * q * q;
+  };
+  const easeOutCubic = (p) => 1 - Math.pow(1 - p, 3);
+
+  function render({ timeSeconds }) {
+    const t = Math.max(0, Math.min(DURATION, timeSeconds));
+    const pIn = seg(t, 0.02, 0.42);
+    const driveX = (1 - easeOutBack(pIn, 1.5)) * (-150);
+    const settle = seg(t, 0.3, 0.55);
+    const hop = Math.abs(Math.sin((t - 0.30) * 9.0)) * 9 * (1 - seg(t, 0.30, 0.72)) * 1.6;
+    const bobY = Math.sin(t * 4.6) * 3.5 * settle;
+    wrap.style.transform = 'translate(' + driveX.toFixed(2) + 'px,' + (bobY - hop).toFixed(2) + 'px)';
+    car.style.transform = 'rotate(' + (-4 + Math.sin(t * 6.5) * 2.4 * settle).toFixed(2) + 'deg) scale(' + (1 + 0.03 * Math.sin(t * 6.5) * settle).toFixed(3) + ')';
+
+    const puffVis = seg(t, 0.16, 0.34);
+    const flick = 0.62 + 0.38 * Math.sin(t * 11.0);
+    puff.style.opacity = String(clamp01(puffVis * flick));
+    puff.style.transform = 'translate(' + (-7 * Math.sin(t * 8.0)).toFixed(2) + 'px,' + (3 * Math.sin(t * 6.0)).toFixed(2) + 'px)';
+    puff2.style.opacity = String(clamp01(seg(t, 0.24, 0.42) * (0.6 + 0.4 * Math.sin(t * 9.0 + 1.2))));
+    puff2.style.transform = 'translate(' + (-5 * Math.sin(t * 9.0 + 0.8)).toFixed(2) + 'px,' + (2 * Math.sin(t * 7.0 + 0.5)).toFixed(2) + 'px)';
+
+    const fade = seg(t, DURATION - 0.24, DURATION);
+    root.querySelector('#stage').style.opacity = String(clamp01(seg(t, 0.0, 0.06) * (1 - fade)));
+  }
+  render({ timeSeconds: 0 });
+  return {
+    update() {},
+    render,
+    dispose() {}
+  };
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; padding: 0; width: 560px; height: 480px; overflow: hidden; background: transparent; }
+  #stage { position: absolute; left: 0; top: 0; width: 560px; height: 480px; overflow: hidden; }
+  #svg { position: absolute; left: 0; top: 0; width: 560px; height: 480px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <svg id="svg" viewBox="0 0 560 480" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="gBalloon" cx="38%" cy="32%" r="75%">
+        <stop offset="0%" stop-color="#ff8a94"></stop>
+        <stop offset="45%" stop-color="#ff4055"></stop>
+        <stop offset="100%" stop-color="#d61f36"></stop>
+      </radialGradient>
+    </defs>
+    <g id="bal">
+      <path id="strShadow" d="" fill="none" stroke="rgba(0,0,0,0.28)" stroke-width="9" stroke-linecap="round"></path>
+      <path id="str" d="" fill="none" stroke="#fffdf4" stroke-width="5" stroke-linecap="round"></path>
+      <g id="inflate">
+        <ellipse cx="124" cy="128" rx="58" ry="70" fill="url(#gBalloon)"></ellipse>
+        <ellipse cx="124" cy="128" rx="58" ry="70" fill="none" stroke="#c01a2e" stroke-width="3.5"></ellipse>
+        <path d="M112 197 L136 197 L124 213 Z" fill="#d61f36" stroke="#c01a2e" stroke-width="2.5" stroke-linejoin="round"></path>
+        <ellipse cx="103" cy="101" rx="13" ry="21" transform="rotate(-28 103 101)" fill="#ffffff" opacity="0.6"></ellipse>
+      </g>
+    </g>
+    <g id="spark">
+      <path d="M210 40 L216 60 L236 66 L216 72 L210 92 L204 72 L184 66 L204 60 Z" fill="#fffdf4" stroke="#ff8a94" stroke-width="2.5" stroke-linejoin="round"></path>
+    </g>
+  </svg>
+</div>
+<script type="module">
+export default function mount({ root, props }) {
+  const svg = root.querySelector('#svg');
+  const str = root.querySelector('#str');
+  const strShadow = root.querySelector('#strShadow');
+  const bal = root.querySelector('#bal');
+  const inflate = root.querySelector('#inflate');
+  const spark = root.querySelector('#spark');
+  const DURATION = 1.0; // 30 frames @30fps
+  const AX = 520, AY = 452;   // tie point on the walker handle
+
+  // curvy string from balloon knot (124,204) to handle anchor (520,452)
+  const sd = 'M124 204 C112 274 190 300 262 332 C348 370 430 392 520 452';
+  str.setAttribute('d', sd);
+  strShadow.setAttribute('d', sd);
+  const L = str.getTotalLength();
+  str.style.strokeDasharray = L.toFixed(2);
+  strShadow.style.strokeDasharray = L.toFixed(2);
+
+  const clamp01 = (x) => Math.max(0, Math.min(1, x));
+  const seg = (t, a, b) => clamp01((t - a) / (b - a));
+  const easeOutCubic = (p) => 1 - Math.pow(1 - p, 3);
+  const easeOutBack = (p, s) => {
+    const c = s === undefined ? 1.70158 : s;
+    const q = p - 1;
+    return 1 + (c + 1) * q * q * q + c * q * q;
+  };
+
+  function render({ timeSeconds }) {
+    const t = Math.max(0, Math.min(DURATION, timeSeconds));
+    const draw = easeOutCubic(seg(t, 0.0, 0.22));
+    const off = (L * (1 - draw)).toFixed(2);
+    str.style.strokeDashoffset = off;
+    strShadow.style.strokeDashoffset = off;
+
+    const pBal = seg(t, 0.10, 0.36);
+    const s = Math.max(0.01, 0.15 + 0.85 * easeOutBack(pBal, 2.6));
+    inflate.setAttribute('transform', 'translate(124 128) scale(' + s.toFixed(4) + ') translate(-124 -128)');
+
+    const sway = Math.sin(t * 3.4) * 3.4 * seg(t, 0.3, 0.55);
+    const bob = Math.sin(t * 4.8) * 4 * seg(t, 0.35, 0.55);
+    bal.setAttribute('transform', 'rotate(' + sway.toFixed(2) + ' ' + AX + ' ' + AY + ') translate(0 ' + bob.toFixed(2) + ')');
+
+    const pSp = seg(t, 0.26, 0.46);
+    const spS = (0.2 + 0.8 * easeOutBack(pSp, 2.2)) * (1 + 0.14 * Math.sin(t * 14));
+    spark.setAttribute('transform', 'translate(210 66) scale(' + Math.max(0.01, spS).toFixed(3) + ') translate(-210 -66)');
+    spark.style.opacity = String(clamp01(pSp));
+
+    const fade = seg(t, DURATION - 0.20, DURATION);
+    svg.style.opacity = String(clamp01(1 - fade));
+  }
+  render({ timeSeconds: 0 });
+  return {
+    update() {},
+    render,
+    dispose() {}
+  };
+}
+</script>
+</body>
+</html>

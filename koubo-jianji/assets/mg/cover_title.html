@@ -1,0 +1,181 @@
+<!doctype html>
+<html>
+<head>
+<style>
+  html, body { margin: 0; padding: 0; width: 1080px; height: 1920px; overflow: hidden; background: transparent; }
+  .stage { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden;
+    font-family: "Xinqingnian Ti", "Noto Sans SC", sans-serif; }
+  .scrim { position: absolute; left: -110px; top: 120px; width: 780px; height: 470px; opacity: 0;
+    background: radial-gradient(ellipse at 34% 42%, rgba(0,0,0,0.52) 0%, rgba(0,0,0,0.30) 40%, rgba(0,0,0,0) 72%); }
+  .wrap { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px;
+    transform-origin: 300px 450px; will-change: transform, opacity; }
+  .kicker { position: absolute; left: 64px; top: 238px; height: 60px; padding: 0 24px 0 20px;
+    display: flex; align-items: center; gap: 12px; box-sizing: border-box;
+    background: #111111; border: 4px solid #ffe20a; border-radius: 999px;
+    color: #ffe20a; font-size: 34px; letter-spacing: 1.5px; white-space: nowrap;
+    box-shadow: 0 5px 0 rgba(0,0,0,0.38); opacity: 0; transform-origin: left center; }
+  .kicker .dot { width: 14px; height: 14px; border-radius: 50%; background: #ffe20a; flex: 0 0 auto; }
+  .kicker .ktext { font-family: "Noto Sans SC", sans-serif; font-weight: 900; }
+  .l1 { position: absolute; left: 52px; top: 308px; margin: 0; white-space: nowrap;
+    font-size: 106px; line-height: 1; color: #ffe20a; letter-spacing: 0px;
+    -webkit-text-stroke: 15px #0a0a0a; paint-order: stroke fill;
+    text-shadow: 0 8px 0 rgba(0,0,0,0.42);
+    opacity: 0; transform-origin: 0% 55%; }
+  .l2 { position: absolute; left: 46px; top: 406px; margin: 0; white-space: nowrap;
+    font-size: 160px; line-height: 1; color: #ffffff; letter-spacing: 2px;
+    -webkit-text-stroke: 18px #0a0a0a; paint-order: stroke fill;
+    text-shadow: 0 9px 0 rgba(0,0,0,0.42);
+    opacity: 0; transform-origin: 0% 55%; }
+  .l2 .bang { color: #ff4a3d; margin-left: 2px; }
+  .swash { position: absolute; left: 42px; top: 568px; width: 474px; height: 40px; overflow: visible; opacity: 0; }
+  .spark { position: absolute; opacity: 0; }
+  .spark svg { display: block; }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="scrim" id="scrim"></div>
+  <div class="wrap" id="wrap">
+    <div class="kicker" id="kicker"><span class="dot" id="dot"></span><span class="ktext" id="ktext">口播分享</span></div>
+    <div class="l1" id="l1">重点来了</div>
+    <div class="l2" id="l2">别错过<span class="bang">！</span></div>
+    <svg class="swash" id="swash" viewBox="0 0 590 54" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path id="swashPath" d="M6 34 C 120 10, 300 6, 470 22 C 520 27, 556 32, 584 24"
+        stroke="#ffe20a" stroke-width="19" stroke-linecap="round"/>
+    </svg>
+    <div class="spark" id="spark1" style="left: 478px; top: 398px;">
+      <svg width="62" height="62" viewBox="0 0 78 78"><path d="M39 2 C 42 24, 50 32, 76 39 C 50 46, 42 54, 39 76 C 36 54, 28 46, 2 39 C 28 32, 36 24, 39 2 Z" fill="#ffe20a" stroke="#0a0a0a" stroke-width="6" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="spark" id="spark2" style="left: 30px; top: 596px;">
+      <svg width="40" height="40" viewBox="0 0 78 78"><path d="M39 2 C 42 24, 50 32, 76 39 C 50 46, 42 54, 39 76 C 36 54, 28 46, 2 39 C 28 32, 36 24, 39 2 Z" fill="#ffffff" stroke="#0a0a0a" stroke-width="8" stroke-linejoin="round"/></svg>
+    </div>
+  </div>
+</div>
+<script type="module">
+export default function mount({ root, props }) {
+  let values = Object.assign({ kicker: '口播分享', line1: '重点来了', line2: '别错过！', titleFont: 'Xinqingnian Ti' }, props || {});
+  const wrap = root.querySelector('#wrap');
+  const scrim = root.querySelector('#scrim');
+  const kicker = root.querySelector('#kicker');
+  const dot = root.querySelector('#dot');
+  const ktext = root.querySelector('#ktext');
+  const l1 = root.querySelector('#l1');
+  const l2 = root.querySelector('#l2');
+  const swash = root.querySelector('#swash');
+  const swashPath = root.querySelector('#swashPath');
+  const spark1 = root.querySelector('#spark1');
+  const spark2 = root.querySelector('#spark2');
+  const DURATION = 4.0;
+  let L = 0;
+  try { L = swashPath.getTotalLength(); } catch (e) { L = 620; }
+  if (!L || !isFinite(L)) L = 620;
+  swashPath.style.strokeDasharray = String(L);
+  swashPath.style.strokeDashoffset = String(L);
+  const baseTitleFont = (values.titleFont && String(values.titleFont).includes(',')
+    ? String(values.titleFont) : '"' + String(values.titleFont || 'Xinqingnian Ti') + '"');
+
+  const clamp01 = (x) => Math.max(0, Math.min(1, x));
+  const easeOutCubic = (p) => 1 - Math.pow(1 - p, 3);
+  const easeOutExpo = (p) => (p >= 1 ? 1 : 1 - Math.pow(2, -10 * p));
+  const easeInCubic = (p) => p * p * p;
+  const easeOutBack = (p, s) => {
+    const c = s === undefined ? 1.70158 : s;
+    const q = p - 1;
+    return 1 + (c + 1) * q * q * q + c * q * q;
+  };
+  const seg = (t, a, b) => clamp01((t - a) / (b - a));
+  let appliedKey = '';
+
+  function applyText() {
+    const key = [values.kicker, values.line1, values.line2, values.titleFont].join('|');
+    if (key === appliedKey) return;
+    appliedKey = key;
+    ktext.textContent = values.kicker || '';
+    // line1: 5 个汉字内最舒展；更长自动缩字号，保证不撞画面右边
+    const s1 = Array.from(String(values.line1 || ''));
+    const size1 = s1.length <= 5 ? 106 : Math.max(68, Math.floor(106 * 5 / s1.length));
+    l1.style.fontSize = size1 + 'px';
+    l1.textContent = values.line1 || '';
+    const s2 = Array.from(String(values.line2 || ''));
+    const size2 = s2.length <= 4 ? 160 : Math.max(92, Math.floor(160 * 4 / s2.length));
+    l2.style.fontSize = size2 + 'px';
+    l2.style.letterSpacing = s2.length <= 4 ? '2px' : '0px';
+    const raw = String(values.line2 || '');
+    const lastCh = raw.slice(-1);
+    const font = baseTitleFont + ', "Noto Sans SC", sans-serif';
+    l1.style.fontFamily = font;
+    l2.style.fontFamily = font;
+    l2.innerHTML = '';
+    if (lastCh === '！' || lastCh === '!') {
+      l2.appendChild(document.createTextNode(raw.slice(0, -1)));
+      const b = document.createElement('span'); b.className = 'bang'; b.textContent = lastCh;
+      l2.appendChild(b);
+    } else {
+      l2.textContent = raw;
+    }
+  }
+
+  function render({ timeSeconds }) {
+    const t = Math.max(0, Math.min(DURATION, timeSeconds));
+    applyText();
+    const ex = easeInCubic(seg(t, 3.42, 3.92));
+    wrap.style.opacity = String(1 - ex);
+    wrap.style.transform = `translateY(${-30 * ex}px) scale(${1 - 0.035 * ex})`;
+    scrim.style.opacity = String(easeOutCubic(seg(t, 0.0, 0.4)) * 0.95 * (1 - ex));
+
+    const pk = easeOutExpo(seg(t, 0.04, 0.40));
+    kicker.style.opacity = String(seg(t, 0.04, 0.24));
+    kicker.style.transform = `translateX(${(-50 * (1 - pk)).toFixed(2)}px) scale(${(0.86 + 0.14 * pk).toFixed(4)})`;
+
+    const full = values.kicker || '';
+    const chars = Array.from(full);
+    const shown = Math.max(0, Math.min(chars.length, Math.round(seg(t, 0.12, 0.42) * chars.length)));
+    ktext.textContent = chars.slice(0, shown).join('');
+
+    const ph = ((t - 0.5) % 1.1) / 1.1;
+    const pulse = ph > 0 ? Math.min(1, ph * 1.6) : 0;
+    const pulseScale = t > 0.5 ? 1 + 0.55 * pulse * (1 - pulse) * 1.6 : 1;
+    dot.style.transform = `scale(${pulseScale.toFixed(3)})`;
+    dot.style.opacity = String(t > 0.5 ? 1 - 0.45 * pulse : 1);
+
+    const p1 = seg(t, 0.14, 0.56);
+    const s1 = 0.5 + 0.5 * easeOutBack(p1, 1.9);
+    l1.style.opacity = String(seg(t, 0.14, 0.34));
+    l1.style.transform = `rotate(${(-9 + 7 * easeOutCubic(p1)).toFixed(2)}deg) scale(${s1.toFixed(4)}) translateY(${(14 * (1 - easeOutCubic(p1))).toFixed(2)}px)`;
+
+    const p2 = seg(t, 0.26, 0.74);
+    const s2 = 0.4 + 0.6 * easeOutBack(p2, 2.1);
+    l2.style.opacity = String(seg(t, 0.26, 0.46));
+    l2.style.transform = `rotate(${(-10 + 7.6 * easeOutCubic(p2)).toFixed(2)}deg) scale(${s2.toFixed(4)}) translateY(${(22 * (1 - easeOutCubic(p2))).toFixed(2)}px)`;
+
+    const p3 = easeOutCubic(seg(t, 0.54, 0.92));
+    swash.style.opacity = String(seg(t, 0.52, 0.62));
+    swashPath.style.strokeDashoffset = String(L * (1 - p3));
+
+    const a1 = easeOutBack(seg(t, 0.62, 0.86), 2.4);
+    spark1.style.opacity = String(seg(t, 0.62, 0.72));
+    spark1.style.transform = `rotate(${(t * 26).toFixed(1)}deg) scale(${Math.max(0, a1).toFixed(3)})`;
+    const a2 = easeOutBack(seg(t, 0.76, 0.98), 2.4);
+    spark2.style.opacity = String(seg(t, 0.76, 0.86));
+    spark2.style.transform = `rotate(${(-t * 34).toFixed(1)}deg) scale(${Math.max(0, a2).toFixed(3)})`;
+
+    if (t > 0.95) {
+      const f = Math.min(1, (t - 0.95) / 0.4);
+      const fy = Math.sin((t - 0.95) * 2.2) * 3.0 * f;
+      wrap.style.transform = `translateY(${(fy - 30 * ex).toFixed(2)}px) scale(${1 - 0.035 * ex})`;
+    }
+  }
+
+  render({ timeSeconds: 0 });
+  return {
+    update({ props: next }) {
+      values = Object.assign({}, values, next || {});
+      appliedKey = '';
+    },
+    render,
+    dispose() {}
+  };
+}
+</script>
+</body>
+</html>

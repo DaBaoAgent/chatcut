@@ -1,0 +1,114 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; padding: 0; width: 290px; height: 240px; overflow: hidden; background: transparent; }
+  #stage { position: absolute; left: 0; top: 0; width: 290px; height: 240px; overflow: hidden; }
+  #pop { position: absolute; left: 0; top: 0; width: 290px; height: 240px; transform-origin: 50% 48%; }
+  #burst { position: absolute; left: 0; top: 0; width: 290px; height: 240px; overflow: visible; }
+  .wow { position: absolute; left: 0; top: 60px; width: 290px; text-align: center; white-space: nowrap;
+    font-family: "Arial Black", "Impact", "Arial", sans-serif; font-weight: 900; font-style: italic;
+    font-size: 55px; line-height: 1; letter-spacing: 0.5px; }
+  #wowBack { color: #221c18; -webkit-text-stroke: 15px #221c18; }
+  #wowFront { color: #fffdf4; text-shadow: 0 3px 0 rgba(0,0,0,0.22); }
+  .iw { position: absolute; left: 0; top: 0; width: 290px; height: 240px; }
+  #txt { position: absolute; left: 0; top: 0; width: 290px; height: 240px; transform-origin: 50% 50%; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="pop">
+    <svg id="burst" viewBox="0 0 290 240" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div id="txt">
+      <div class="wow" id="wowBack">WOW!</div>
+      <div class="wow" id="wowFront">WOW!</div>
+    </div>
+    <svg class="iw" id="iwA" viewBox="0 0 290 240" xmlns="http://www.w3.org/2000/svg"><path id="stA" d="" fill="#fffdf4" stroke="#ff2536" stroke-width="3" stroke-linejoin="round"></path></svg>
+    <svg class="iw" id="iwB" viewBox="0 0 290 240" xmlns="http://www.w3.org/2000/svg"><path id="stB" d="" fill="#fffdf4" stroke="#ff2536" stroke-width="3" stroke-linejoin="round"></path></svg>
+  </div>
+</div>
+<script type="module">
+export default function mount({ root, props }) {
+  const pop = root.querySelector('#pop');
+  const burst = root.querySelector('#burst');
+  const txt = root.querySelector('#txt');
+  const iwA = root.querySelector('#iwA');
+  const iwB = root.querySelector('#iwB');
+  const DURATION = 1.8; // 54 frames @30fps
+  const NS = 'http://www.w3.org/2000/svg';
+  const CX = 145, CY = 118, N = 13, ROUT = 97, RIN = 60;
+
+  function starPts(cx, cy, n, ro, ri, phase, wob) {
+    const pts = [];
+    for (let i = 0; i < n * 2; i++) {
+      const a = phase + (Math.PI * i) / n;
+      const outer = i % 2 === 0;
+      const r = (outer ? ro : ri) * (1 + wob * Math.sin(i * 2.3 + 0.7)) + (outer ? 3 * Math.sin(i * 1.9) : 0);
+      pts.push((cx + r * Math.cos(a)).toFixed(2) + ',' + (cy + r * Math.sin(a)).toFixed(2));
+    }
+    return pts.join(' ');
+  }
+  burst.innerHTML = '';
+  const halo = document.createElementNS(NS, 'polygon');
+  halo.setAttribute('points', starPts(CX, CY, N, ROUT, RIN, -Math.PI / 2, 0.045));
+  halo.setAttribute('fill', '#fffdf4');
+  halo.setAttribute('stroke', '#fffdf4');
+  halo.setAttribute('stroke-width', '13');
+  halo.setAttribute('stroke-linejoin', 'round');
+  burst.appendChild(halo);
+  const star = document.createElementNS(NS, 'polygon');
+  star.setAttribute('points', starPts(CX, CY, N, ROUT - 6, RIN - 4, -Math.PI / 2, 0.045));
+  star.setAttribute('fill', '#ffe600');
+  star.setAttribute('stroke', '#221c18');
+  star.setAttribute('stroke-width', '6');
+  star.setAttribute('stroke-linejoin', 'round');
+  burst.appendChild(star);
+
+  function setStar(id, cx, cy, r) {
+    const el = root.querySelector(id);
+    el.setAttribute('d', 'M' + cx + ' ' + (cy - r) + ' L' + (cx + r * 0.28) + ' ' + (cy - r * 0.28) + ' L' + (cx + r) + ' ' + cy + ' L' + (cx + r * 0.28) + ' ' + (cy + r * 0.28) + ' L' + cx + ' ' + (cy + r) + ' L' + (cx - r * 0.28) + ' ' + (cy + r * 0.28) + ' L' + (cx - r) + ' ' + cy + ' L' + (cx - r * 0.28) + ' ' + (cy - r * 0.28) + ' Z');
+  }
+  setStar('#stA', 34, 42, 15);
+  setStar('#stB', 258, 186, 12);
+
+  const clamp01 = (x) => Math.max(0, Math.min(1, x));
+  const seg = (t, a, b) => clamp01((t - a) / (b - a));
+  const easeOutCubic = (p) => 1 - Math.pow(1 - p, 3);
+  const easeOutBack = (p, s) => {
+    const c = s === undefined ? 1.70158 : s;
+    const q = p - 1;
+    return 1 + (c + 1) * q * q * q + c * q * q;
+  };
+
+  function render({ timeSeconds }) {
+    const t = Math.max(0, Math.min(DURATION, timeSeconds));
+    const p = seg(t, 0.0, 0.30);
+    const s = Math.max(0.01, 0.2 + 0.8 * easeOutBack(p, 2.9));
+    const rot = -24 + 24 * easeOutCubic(p) + Math.sin(t * 5.6) * 2.2 * seg(t, 0.35, 0.55);
+    const breathe = 1 + 0.02 * Math.sin(t * 6.4) * seg(t, 0.35, 0.6);
+    const fade = seg(t, DURATION - 0.24, DURATION);
+    pop.style.opacity = String(clamp01(seg(t, 0.0, 0.08) * (1 - fade)));
+    pop.style.transform = 'rotate(' + rot.toFixed(2) + 'deg) scale(' + (s * breathe * (1 - 0.12 * fade)).toFixed(4) + ')';
+
+    const txtRot = -7 + Math.sin(t * 7.2) * 2.6 * seg(t, 0.3, 0.5);
+    txt.style.transform = 'rotate(' + txtRot.toFixed(2) + 'deg) scale(' + (1 + 0.05 * Math.sin(t * 8.5) * seg(t, 0.3, 0.5)).toFixed(4) + ')';
+
+    const pa = seg(t, 0.16, 0.34), pb = seg(t, 0.24, 0.42);
+    const sa = Math.max(0.01, (0.2 + 0.8 * easeOutBack(pa, 2.4)) * (1 + 0.18 * Math.sin(t * 12)));
+    const sb = Math.max(0.01, (0.2 + 0.8 * easeOutBack(pb, 2.4)) * (1 + 0.18 * Math.sin(t * 12 + 2.1)));
+    iwA.style.opacity = String(pa);
+    iwB.style.opacity = String(pb);
+    root.querySelector('#stA').setAttribute('transform', 'translate(34 42) scale(' + sa.toFixed(3) + ') translate(-34 -42)');
+    root.querySelector('#stB').setAttribute('transform', 'translate(258 186) scale(' + sb.toFixed(3) + ') translate(-258 -186)');
+  }
+  render({ timeSeconds: 0 });
+  return {
+    update() {},
+    render,
+    dispose() {}
+  };
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!doctype html>
+<html>
+<head>
+<style>
+  html, body { margin: 0; padding: 0; width: 520px; height: 520px; overflow: hidden; background: transparent; }
+  .stage { position: absolute; left: 0; top: 0; width: 520px; height: 520px; overflow: hidden;
+    font-family: "Xinqingnian Ti", "Noto Sans SC", sans-serif; }
+  .pop { position: absolute; left: 0; top: 0; width: 520px; height: 520px; transform-origin: 50% 50%; opacity: 0; }
+  .burstBack { position: absolute; left: 4px; top: 4px; width: 512px; height: 512px; }
+  .burstMain { position: absolute; left: 0; top: 0; width: 520px; height: 520px; }
+  .row { position: absolute; left: 0; top: 120px; width: 520px; display: flex; justify-content: center; align-items: baseline;
+    color: #0a0a0a; white-space: nowrap; }
+  .big { font-size: 184px; line-height: 1; letter-spacing: -4px; }
+  .unit { font-size: 74px; line-height: 1; margin-left: 8px; }
+  .ribbon { position: absolute; left: 50%; top: 318px; transform: translateX(-50%) rotate(-2deg);
+    background: #ff3b30; color: #ffffff; font-family: "Noto Sans SC", sans-serif; font-weight: 900;
+    font-size: 46px; line-height: 1.25; letter-spacing: 5px; white-space: nowrap;
+    padding: 6px 30px 8px 34px; border-radius: 999px; border: 6px solid #0a0a0a;
+    box-shadow: 0 6px 0 rgba(0,0,0,0.35); box-sizing: border-box; }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="pop" id="pop">
+    <svg class="burstBack" id="burstBack" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"></svg>
+    <svg class="burstMain" id="burstMain" viewBox="0 0 520 520" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div class="row" id="row"><span class="big" id="big">60</span><span class="unit" id="unit">公里</span></div>
+    <div class="ribbon" id="ribbon">一档续航</div>
+  </div>
+</div>
+<script type="module">
+export default function mount({ root, props }) {
+  let values = Object.assign({ big: '60', unit: '公里', ribbon: '一档续航' }, props || {});
+  const pop = root.querySelector('#pop');
+  const burstMain = root.querySelector('#burstMain');
+  const burstBack = root.querySelector('#burstBack');
+  const big = root.querySelector('#big');
+  const unit = root.querySelector('#unit');
+  const ribbon = root.querySelector('#ribbon');
+  const DURATION = 3.333;
+
+  function starPoints(cx, cy, n, outer, inner, jitter) {
+    const pts = [];
+    for (let i = 0; i < n * 2; i++) {
+      const a = (Math.PI * i) / n - Math.PI / 2;
+      let r = i % 2 === 0 ? outer : inner;
+      if (jitter && i % 2 === 0) r += jitter * Math.sin(i * 2.3);
+      pts.push((cx + r * Math.cos(a)).toFixed(2) + ',' + (cy + r * Math.sin(a)).toFixed(2));
+    }
+    return pts.join(' ');
+  }
+  const NS = 'http://www.w3.org/2000/svg';
+  function buildBurst(svg, cx, cy, n, outer, inner, fill, strokeW, jitter) {
+    svg.innerHTML = '';
+    const poly = document.createElementNS(NS, 'polygon');
+    poly.setAttribute('points', starPoints(cx, cy, n, outer, inner, jitter));
+    poly.setAttribute('fill', fill);
+    poly.setAttribute('stroke', '#0a0a0a');
+    poly.setAttribute('stroke-width', String(strokeW));
+    poly.setAttribute('stroke-linejoin', 'round');
+    svg.appendChild(poly);
+  }
+  buildBurst(burstBack, 256, 256, 20, 246, 214, '#ff4a3d', 12, 4);
+  buildBurst(burstMain, 260, 260, 20, 240, 206, '#ffe20a', 14, 4);
+
+  const clamp01 = (x) => Math.max(0, Math.min(1, x));
+  const seg = (t, a, b) => clamp01((t - a) / (b - a));
+  const easeOutBack = (p, s) => {
+    const c = s === undefined ? 1.70158 : s;
+    const q = p - 1;
+    return 1 + (c + 1) * q * q * q + c * q * q;
+  };
+  const easeOutCubic = (p) => 1 - Math.pow(1 - p, 3);
+  const easeInCubic = (p) => p * p * p;
+
+  function render({ timeSeconds }) {
+    const t = Math.max(0, Math.min(DURATION, timeSeconds));
+    const p = seg(t, 0.0, 0.42);
+    const popS = 0.15 + 0.85 * easeOutBack(p, 2.6);
+    const introRot = -34 + 34 * easeOutCubic(p);
+    const wob = Math.sin(t * 3.1) * 2.2 * seg(t, 0.4, 0.7);
+    const breathe = 1 + Math.sin(t * 4.4 + 1.2) * 0.018 * seg(t, 0.4, 0.7);
+    const ex = easeInCubic(seg(t, DURATION - 0.24, DURATION));
+    pop.style.opacity = String(seg(t, 0.0, 0.12) * (1 - ex));
+    pop.style.transform = `rotate(${(-7 + introRot + wob + 10 * ex).toFixed(2)}deg) scale(${(Math.max(0, popS) * breathe * (1 - 0.22 * ex)).toFixed(4)})`;
+
+    // red back burst slightly counter-rotates for layered energy
+    burstBack.style.transform = `rotate(${(10 - t * 7).toFixed(2)}deg)`;
+    big.textContent = values.big;
+    unit.textContent = values.unit;
+    ribbon.textContent = values.ribbon;
+    ribbon.style.transform = `translateX(-50%) rotate(${(-2 + Math.sin(t * 3.1 + 0.6) * 2.4).toFixed(2)}deg)`;
+  }
+  render({ timeSeconds: 0 });
+  return {
+    update({ props: next }) { values = Object.assign({}, values, next || {}); },
+    render,
+    dispose() {}
+  };
+}
+</script>
+</body>
+</html>

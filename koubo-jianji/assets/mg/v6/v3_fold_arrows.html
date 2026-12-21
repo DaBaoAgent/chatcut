@@ -1,0 +1,86 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; padding: 0; width: 190px; height: 180px; overflow: hidden; background: transparent; }
+  #stage { position: absolute; left: 0; top: 0; width: 190px; height: 180px; overflow: hidden; }
+  #svg { position: absolute; left: 0; top: 0; width: 190px; height: 180px; transform-origin: 50% 50%; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <svg id="svg" viewBox="0 0 190 180" xmlns="http://www.w3.org/2000/svg">
+    <g id="spin" fill="none" stroke="#ff2536" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round">
+      <path id="arcA" d=""></path>
+      <path id="arcB" d=""></path>
+      <path id="headA" d=""></path>
+      <path id="headB" d=""></path>
+    </g>
+  </svg>
+</div>
+<script type="module">
+export default function mount({ root, props }) {
+  const svg = root.querySelector('#svg');
+  const spin = root.querySelector('#spin');
+  const DURATION = 1.4667; // 44 frames @30fps
+  const cx = 95, cy = 90, R = 50;
+  const rad = Math.PI / 180;
+  const pt = (a) => [cx + R * Math.cos(a * rad), cy + R * Math.sin(a * rad)];
+
+  function arcPath(a0, a1) {
+    let d = '';
+    const n = Math.max(8, Math.round(Math.abs(a1 - a0) / 1.5));
+    for (let i = 0; i <= n; i++) {
+      const u = i / n;
+      const a = a0 + (a1 - a0) * u;
+      const r = R + 0.9 * Math.sin(a * 2.2 + 1.1);
+      const x = cx + r * Math.cos(a * rad), y = cy + r * Math.sin(a * rad);
+      d += (i === 0 ? 'M' : 'L') + x.toFixed(2) + ' ' + y.toFixed(2);
+    }
+    return d;
+  }
+  // open V arrowhead at the end of an arc travelling a0 -> a1
+  function headPath(aEnd, dirDeg) {
+    const [ex, ey] = pt(aEnd);
+    const d1 = (dirDeg + 142) * rad, d2 = (dirDeg - 142) * rad, len = 25;
+    const p1 = [ex + len * Math.cos(d1), ey + len * Math.sin(d1)];
+    const p2 = [ex + len * Math.cos(d2), ey + len * Math.sin(d2)];
+    return 'M' + p1[0].toFixed(2) + ' ' + p1[1].toFixed(2) + 'L' + ex.toFixed(2) + ' ' + ey.toFixed(2) + 'L' + p2[0].toFixed(2) + ' ' + p2[1].toFixed(2);
+  }
+  // top arc: left -> right over the top, arrow at right end pointing down-right
+  root.querySelector('#arcA').setAttribute('d', arcPath(196, 344));
+  root.querySelector('#headA').setAttribute('d', headPath(344, 344 + 90));
+  // bottom arc: right -> left under the bottom, arrow at left end pointing up-left
+  root.querySelector('#arcB').setAttribute('d', arcPath(16, 164));
+  root.querySelector('#headB').setAttribute('d', headPath(164, 164 + 90));
+
+  const clamp01 = (x) => Math.max(0, Math.min(1, x));
+  const seg = (t, a, b) => clamp01((t - a) / (b - a));
+  const easeOutCubic = (p) => 1 - Math.pow(1 - p, 3);
+  const easeOutBack = (p, s) => {
+    const c = s === undefined ? 1.70158 : s;
+    const q = p - 1;
+    return 1 + (c + 1) * q * q * q + c * q * q;
+  };
+
+  function render({ timeSeconds }) {
+    const t = Math.max(0, Math.min(DURATION, timeSeconds));
+    const pIn = seg(t, 0.0, 0.30);
+    const s = (0.25 + 0.75 * easeOutBack(pIn, 2.4)) * (1 + 0.03 * Math.sin(t * 6.0) * seg(t, 0.3, 0.5));
+    // pop in with a twist, then keep spinning to read as "folding loop"
+    const rot = -100 + 100 * easeOutCubic(pIn) + 360 * 0.95 * easeOutCubic(seg(t, 0.22, DURATION - 0.12));
+    const fade = seg(t, DURATION - 0.22, DURATION);
+    svg.style.opacity = String(clamp01(seg(t, 0.0, 0.06) * (1 - fade)));
+    svg.style.transform = 'rotate(' + rot.toFixed(2) + 'deg) scale(' + Math.max(0.01, s).toFixed(4) + ')';
+  }
+  render({ timeSeconds: 0 });
+  return {
+    update() {},
+    render,
+    dispose() {}
+  };
+}
+</script>
+</body>
+</html>

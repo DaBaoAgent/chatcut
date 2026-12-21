@@ -1,0 +1,64 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; padding: 0; width: 230px; height: 190px; overflow: hidden; background: transparent; }
+  #stage { position: absolute; left: 0; top: 0; width: 230px; height: 190px; overflow: hidden; }
+  #svg { position: absolute; left: 0; top: 0; width: 230px; height: 190px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <svg id="svg" viewBox="0 0 230 190" xmlns="http://www.w3.org/2000/svg">
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <g id="w1">
+        <path d="M14 58 H146 C 172 58 172 24 146 24 C 132 24 127 38 132 48" stroke="#ffffff" stroke-width="22" opacity="0.85"/>
+        <path d="M14 58 H146 C 172 58 172 24 146 24 C 132 24 127 38 132 48" stroke="#35e6bd" stroke-width="11"/>
+      </g>
+      <g id="w2">
+        <path d="M40 102 H188 C 214 102 214 140 188 140 C 173 140 168 126 174 116" stroke="#ffffff" stroke-width="22" opacity="0.85"/>
+        <path d="M40 102 H188 C 214 102 214 140 188 140 C 173 140 168 126 174 116" stroke="#ff9f1a" stroke-width="11"/>
+      </g>
+      <g id="w3">
+        <path d="M10 148 H128 C 150 148 150 174 130 174 C 119 174 115 164 119 156" stroke="#ffffff" stroke-width="22" opacity="0.85"/>
+        <path d="M10 148 H128 C 150 148 150 174 130 174 C 119 174 115 164 119 156" stroke="#35e6bd" stroke-width="11"/>
+      </g>
+    </g>
+  </svg>
+</div>
+<script type="module">
+export default function mount({ root, props }) {
+  const stage = root.querySelector('#stage');
+  const ws = [root.querySelector('#w1'), root.querySelector('#w2'), root.querySelector('#w3')];
+  const DURATION = 1.5; // 45 frames @30fps
+
+  const clamp01 = (x) => Math.max(0, Math.min(1, x));
+  const seg = (t, a, b) => clamp01((t - a) / (b - a));
+  const easeOutCubic = (p) => 1 - Math.pow(1 - p, 3);
+  const easeOutBack = (p, s) => {
+    const c = s === undefined ? 1.70158 : s;
+    const q = p - 1;
+    return 1 + (c + 1) * q * q * q + c * q * q;
+  };
+  const easeInOutSine = (p) => -(Math.cos(Math.PI * p) - 1) / 2;
+
+  function render({ timeSeconds }) {
+    const t = Math.max(0, Math.min(DURATION, timeSeconds));
+    const delays = [0.0, 0.12, 0.24];
+    for (let i = 0; i < 3; i++) {
+      const d = delays[i];
+      const p = seg(t, d, d + 0.26);
+      const slide = (1 - easeOutCubic(p)) * -34 + Math.sin(Math.max(0, t - d) * 5.0 + i) * 6 * seg(t, d + 0.2, d + 0.4);
+      ws[i].style.opacity = String(clamp01(seg(t, d, d + 0.08)));
+      ws[i].style.transform = 'translate(' + slide.toFixed(2) + 'px,0)';
+    }
+    const fade = seg(t, DURATION - 0.2, DURATION);
+    stage.style.opacity = String(clamp01(1 - fade));
+  }
+  render({ timeSeconds: 0 });
+  return { update() {}, render, dispose() {} };
+}
+</script>
+</body>
+</html>

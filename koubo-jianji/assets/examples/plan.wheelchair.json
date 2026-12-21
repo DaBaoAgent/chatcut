@@ -1,0 +1,161 @@
+{
+  "cover": {
+    "name": "封面标题",
+    "kicker": "运动轮椅 · 出行分享",
+    "line1": "残友最需要",
+    "line2": "出门！",
+    "titleFont": "Xinqingnian Ti",
+    "startFrame": 0,
+    "durationFrames": 120,
+    "left": 0,
+    "top": 0,
+    "width": 1080,
+    "height": 1920
+  },
+  "baseColor": "#ffe20a",
+  "hostColor": "#ffffff",
+  "hostCues": [
+    "车头",
+    "续航",
+    "拆下来"
+  ],
+  "caption": {
+    "catalogTemplateId": "62d84fbe-7cdd-4997-8dfa-d8ab98f14808",
+    "languageCode": "zh-Hans",
+    "layout": {
+      "left": 81,
+      "top": 1320,
+      "width": 918,
+      "height": 73
+    },
+    "shadow": "0px 4px 4px #000000",
+    "style": {
+      "fontFamily": "Noto Sans SC",
+      "fontWeight": "400",
+      "fontSize": 0.064
+    }
+  },
+  "speechGainDb": -8,
+  "bgm": {
+    "assetId": "library:music:warm-vigil",
+    "decibelAdjustment": -10,
+    "fadeInDurationFrames": 30,
+    "fadeOutDurationFrames": 45,
+    "duckDepthDb": -7.5
+  },
+  "sfx": [
+    {
+      "assetId": "library:sound:airy-short-whoosh",
+      "fromFrame": 6,
+      "gainDb": -8
+    },
+    {
+      "assetId": "library:sound:ui-spring-pop",
+      "fromFrame": 126,
+      "gainDb": -10
+    },
+    {
+      "assetId": "library:sound:sparkle-reveal-chime",
+      "fromFrame": 2025,
+      "gainDb": -9
+    },
+    {
+      "assetId": "library:sound:rubber-stamp-thud",
+      "fromFrame": 2288,
+      "gainDb": -6
+    },
+    {
+      "assetId": "library:sound:snappy-ui-pop-in",
+      "fromFrame": 3295,
+      "gainDb": -5
+    },
+    {
+      "assetId": "library:sound:positive-confirm-chime",
+      "fromFrame": 3600,
+      "gainDb": -9
+    },
+    {
+      "assetId": "library:sound:sparkle-bling-chime",
+      "fromFrame": 3732,
+      "gainDb": -7
+    }
+  ],
+  "stickers": [
+    {
+      "template": "sticker_burst",
+      "name": "贴纸_60公里续航",
+      "startFrame": 2014,
+      "durationFrames": 100,
+      "left": 470,
+      "top": 300,
+      "width": 520,
+      "height": 520,
+      "props": {
+        "big": "60",
+        "unit": "公里",
+        "ribbon": "一档续航"
+      }
+    },
+    {
+      "template": "sticker_stamp",
+      "name": "贴纸_双碟刹印章",
+      "startFrame": 2284,
+      "durationFrames": 86,
+      "left": 56,
+      "top": 252,
+      "width": 560,
+      "height": 360,
+      "props": {
+        "word": "双碟刹",
+        "pill": "安全加码"
+      }
+    },
+    {
+      "template": "sticker_banner",
+      "name": "贴纸_手掌一推就拆下_左上",
+      "startFrame": 3288,
+      "durationFrames": 96,
+      "left": 16,
+      "top": 232,
+      "width": 560,
+      "height": 149,
+      "props": {
+        "tab": "手指没力气也能用",
+        "t1": "手掌一推",
+        "t2": "就拆下"
+      }
+    },
+    {
+      "template": "sticker_ending",
+      "name": "贴纸_愿残友顺利出门",
+      "startFrame": 3718,
+      "durationFrames": 166,
+      "left": 44,
+      "top": 270,
+      "width": 540,
+      "height": 261,
+      "props": {
+        "line1": "愿每一位残友",
+        "pre": "都能",
+        "hl": "顺利",
+        "post": "出门"
+      }
+    }
+  ],
+  "effects": [
+    {
+      "assetId": "builtin:effect-question-marks",
+      "type": "pixel-effect",
+      "targetFrame": 150
+    },
+    {
+      "assetId": "curated:fx-gilded-confetti-drift",
+      "type": "pixel-effect",
+      "startFrame": 3720,
+      "durationFrames": 164,
+      "propertyOverrides": {
+        "flakeCount": 0.7
+      }
+    }
+  ]
+}
