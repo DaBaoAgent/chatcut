@@ -39,8 +39,8 @@ powershell -ExecutionPolicy Bypass -File D:\@kaifa\ChatCut\install.ps1
 python D:\@kaifa\ChatCut\koubo-jianji\scripts\koubo_cut.py doctor
 ```
 
-**工程根目录（ROOT）**：脚本默认用 `D:\@kaifa\ChatCut`（存在即用）；否则用 `<仓库目录>\workspace`；也可用环境变量 `CHATCUT_OUT_ROOT` 指定。
-请把 **ChatCut 设置里的「新工程目录 / newProjectFolder」指到同一个文件夹**，这样工程、状态文件、签核记录、联系表都落在 `ROOT\.agent\` 下。
+**工程根目录（ROOT）**：取值顺序为 `CHATCUT_OUT_ROOT` → `D:\@kaifa\ChatCut`（存在即用）→ 技能目录 `config.json` 的 `out_root`（`install.ps1` 会自动写成 `<克隆目录>\workspace`）→ `<技能目录上级>\workspace`。
+请把 **ChatCut 设置里的「新工程目录 / newProjectFolder」指到同一个文件夹**，这样工程目录、状态文件、签核记录、联系表都落在 `ROOT` 与 `ROOT\.agent\` 下；`doctor` 第一行会打印实际生效的 ROOT。
 
 然后在对话里直接说：
 
@@ -52,7 +52,7 @@ Agent 会按 `koubo-jianji/SKILL.md` 的标准五步走：`prep` 建工程转写
 
 | 变量 | 作用 | 默认 |
 |---|---|---|
-| `CHATCUT_OUT_ROOT` | ChatCut 工程根目录（= 新工程目录） | `D:\@kaifa\ChatCut`（存在时）否则 `<仓库>\workspace` |
+| `CHATCUT_OUT_ROOT` | ChatCut 工程根目录（= 新工程目录） | `D:\@kaifa\ChatCut`（存在时）→ 技能 `config.json` 的 `out_root`（`install.ps1` 写入 `<克隆目录>\workspace`）→ `<技能目录上级>\workspace` |
 | `CHATCUT_NODE` | ChatCut 自带的 node.exe | `%LOCALAPPDATA%\Programs\ChatCut\resources\flux-runtime\node.exe` → `C:\Program Files\ChatCut\resources\flux-runtime\node.exe` |
 | `CHATCUT_FFMPEG_DIR` | ffmpeg/ffprobe 所在目录 | `D:\@kaifa\tools\ffmpeg\bin` → `C:\ffmpeg\bin` → PATH |
 | `CHATCUT_MCP_CMD` | MCP 启动器路径 | `%APPDATA%\ChatCut\chatcut-mcp.cmd` |
@@ -111,7 +111,7 @@ chatcut/
         └── v6/                  ops.py · caps.py · gen_mg_30_33.py · README.md
 ```
 
-运行时会在 `ROOT\.agent\` 下生成 `koubo-states\`、`caption-gates\`、`koubo-checks\`（联系表）与 `plan_*.json`；`ROOT\workspace\` 与 `ROOT\.agent\` 已在 `.gitignore` 中忽略，不会污染仓库。
+运行时会在 `ROOT\` 下生成 UUID 命名的 ChatCut 工程目录，在 `ROOT\.agent\` 下生成 `koubo-states\`、`caption-gates\`、`koubo-checks\`（联系表）与 `plan_*.json`；UUID 工程目录、`workspace\`、`ROOT\.agent\` 均已在 `.gitignore` 中忽略，不会污染仓库。
 
 ## 说明
 

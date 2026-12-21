@@ -39,14 +39,18 @@ foreach ($t in $targets) {
     $dst = Join-Path $t "koubo-jianji"
     if (Test-Path -LiteralPath $dst) { Remove-Item -LiteralPath $dst -Recurse -Force }
     Copy-Item -LiteralPath $src -Destination $dst -Recurse -Force
+    # 写入本机配置：工程根目录默认指向 <克隆目录>\workspace；环境变量 CHATCUT_OUT_ROOT 可覆盖
+    $cfgPath = Join-Path $dst "config.json"
+    $cfgJson = @{ out_root = (Join-Path $here "workspace") } | ConvertTo-Json -Compress
+    [IO.File]::WriteAllText($cfgPath, $cfgJson, (New-Object System.Text.UTF8Encoding($false)))
     Write-Host "[install] 已安装 koubo-jianji -> $dst" -ForegroundColor Green
 }
 
 $installed = Join-Path $targets[0] "koubo-jianji"
 Write-Host ""
 Write-Host "提示："
-Write-Host "  1) 如未设置环境变量 CHATCUT_OUT_ROOT，工程根目录默认 D:\@kaifa\ChatCut（存在时）否则 <仓库>\workspace。"
-Write-Host "  2) 请把 ChatCut 设置里的「新工程目录」指到同一个文件夹，再运行 doctor 确认。"
+Write-Host "  1) 工程根目录（ROOT）已在 config.json 里指向 $(Join-Path $here 'workspace')（环境变量 CHATCUT_OUT_ROOT 可覆盖；D:\@kaifa\ChatCut 存在时优先用它）。"
+Write-Host "  2) 请把 ChatCut 设置里的「新工程目录」指到同一个文件夹，再运行 doctor 确认（第一行打印 ROOT）。"
 Write-Host ""
 
 $py = Get-Command python -ErrorAction SilentlyContinue

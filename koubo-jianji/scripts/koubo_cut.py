@@ -42,14 +42,22 @@ ASSETS_MG = SKILL_DIR / "assets" / "mg"
 
 def _resolve_root() -> Path:
     """ChatCut 工程根目录（= ChatCut 设置里的新工程目录 newProjectFolder）。
-    优先级：环境变量 CHATCUT_OUT_ROOT → 本机习惯路径 D:\\@kaifa\\ChatCut（存在则用）→ <仓库或技能目录>/workspace。
-    克隆到新电脑：把 ChatCut 设置的新工程目录指到同一个文件夹，或设 CHATCUT_OUT_ROOT 即可。"""
+    优先级：环境变量 CHATCUT_OUT_ROOT → 本机习惯路径 D:\\@kaifa\\ChatCut（存在则用）
+    → 技能目录 config.json 的 out_root（install.ps1 安装时会写成 <克隆目录>\\workspace）→ <技能目录上级>/workspace。"""
     env = os.environ.get("CHATCUT_OUT_ROOT")
     if env:
         return Path(env)
     legacy = Path(r"D:\@kaifa\ChatCut")
     if legacy.exists():
         return legacy
+    cfg = SKILL_DIR / "config.json"
+    if cfg.exists():
+        try:
+            p = json.loads(cfg.read_text(encoding="utf-8")).get("out_root")
+            if p:
+                return Path(p)
+        except Exception:
+            pass
     return SKILL_DIR.parent / "workspace"
 
 

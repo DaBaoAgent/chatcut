@@ -11,7 +11,7 @@ description: ChatCut 抖音口播爆款剪辑一键管线（口播剪辑 / 剪�
 
 | 项 | 路径 / 要求 |
 |---|---|
-| ChatCut Desktop 中文版 | 已安装并**正在运行、已登录**；工程根目录（ROOT）默认 `D:\@kaifa\ChatCut`，可用环境变量 `CHATCUT_OUT_ROOT` 覆盖（新电脑克隆仓库后建议设成 `D:\@kaifa\ChatCut` 或 `<克隆目录>\workspace`，并把 ChatCut 设置里的新工程目录指到同一处） |
+| ChatCut Desktop 中文版 | 已安装并**正在运行、已登录**；工程根目录（ROOT）：`CHATCUT_OUT_ROOT` → `D:\@kaifa\ChatCut`（存在即用）→ 技能目录 `config.json` 的 `out_root`（`install.ps1` 安装时自动写成 `<克隆目录>\workspace`）→ `<技能目录上级>\workspace`。请把 ChatCut 设置里的新工程目录指到同一处，`doctor` 第一行会打印实际 ROOT |
 | 成片默认位置 | **原素材同目录**：`<源素材目录>\<源文件名>_口播爆款.mp4`（`--out` 可覆盖）；工程仍在 `D:\@kaifa\ChatCut` |
 | 一键脚本 | `scripts/koubo_cut.py`（只用 Python 标准库，Windows PowerShell 调用） |
 | 本地桥 | `scripts/chatcut_mcp.mjs`（走 `%APPDATA%\ChatCut\chatcut-mcp.cmd`） |

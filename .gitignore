@@ -7,3 +7,9 @@ __pycache__/
 workspace/
 .agent/
 node_modules/
+
+# ChatCut 工程目录（UUID 命名，运行时生成）
+[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]-*/
+
+# install.ps1 写入的本机配置
+koubo-jianji/config.json
