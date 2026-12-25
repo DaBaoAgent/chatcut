@@ -13,8 +13,8 @@
 | `koubo-jianji/scripts/chatcut_mcp.mjs` | ChatCut Desktop 本地 MCP 桥（Node，JSON-RPC over stdio），也可单独当命令行用 |
 | `koubo-jianji/scripts/v6/` | v6 口径留档：30–33 的贴纸生成器、字幕重点词高亮、贴纸/封面/美颜/BGM 快捷操作（`ops.py` / `caps.py` / `gen_mg_30_33.py` / `README.md`） |
 | `koubo-jianji/assets/mg/` | 可 `push_asset` 的 MG HTML：v6 明快封面 + 27 个纯图形贴纸（`v6/`）+ 5 个旧文字模板（兜底） |
-| `koubo-jianji/assets/examples/` | `plan.template.json`（v6 默认值示例）、`plan.wheelchair.json`（验收样例） |
-| `koubo-jianji/references/` | `workflow.md` 全流程命令与硬坑、`packaging.md` 字幕/BGM/音效/贴纸/特效参数对照（§9 为 v6 口径） |
+| `koubo-jianji/assets/examples/` | `plan.template.json`（v6 默认值示例）、`plan.wheelchair.json`（验收样例）、`f2q-series/`（F2Q 实拍钩子 + 动态品牌结束卡参考实现） |
+| `koubo-jianji/references/` | `workflow.md` 全流程命令与硬坑、`packaging.md` 字幕/BGM/音效/贴纸/特效参数对照（§9 为 v6 口径）、`f2q-series-style.md` F2Q/佳康顺系列固化规范 |
 | `install.ps1` | 一键把 `koubo-jianji` 安装到本机 Agent 的技能目录并跑 `doctor` |
 
 ## 前置条件（新电脑）

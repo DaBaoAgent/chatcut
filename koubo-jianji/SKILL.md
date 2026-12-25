@@ -181,6 +181,7 @@ python $py run "Z:\...\源视频.MOV" --name "工程名" --plan "D:\@kaifa\ChatC
 | v6 细则 | 见 [references/packaging.md](references/packaging.md) §9（明快基调 / 封面轨 / 贴纸资源与节奏 / BGM 副歌 / 美颜 / 复用脚本 `scripts/v6/`） |
 | 字幕门禁 | `caption-gate --project <id>` 自动检查 + 逐条人工/助手审校后 `--approve` 签核；未签核/签核后改动（STALE）/命中禁用错字，`render` 直接拒绝导出且不消耗 export |
 | 交付 | `FileBatchUpload` → `<RichMediaCard>` 内联；**成片落原素材同目录**（`<源素材目录>\<源文件名>_口播爆款.mp4`，`--out` 可覆盖）；工程落 `D:\@kaifa\ChatCut`；联系表落 `D:\@kaifa\ChatCut\.agent\koubo-checks` |
+| F2Q / 佳康顺系列（2026-12-25 固化） | 见 `references/f2q-series-style.md`：**不强制每条开头都用全屏黑底波点标题卡**，重点卡可按内容放开头 / 结尾 / 关键节点；参考做法是开头实拍直出 + 顶部轻量钩子 MG，黑底波点卡移到结尾做**动态品牌结束卡**（波点/光晕/逐项入场运动到最后一帧，**禁止定格收尾**）；圈注必须套准目标部件并逐帧放大复核；中英字幕查表前做标点归一；交付前独立审核 PASS。 |
 | 素材文件夹 | **只保留原素材和最终成片**：不生成 `_check`、中间稿或旧版本；导出后自动清理 ChatCut 的 `.chatcut-export-*` 空临时目录 |
 
 ## 硬坑（必须遵守）
@@ -204,6 +205,7 @@ python $py run "Z:\...\源视频.MOV" --name "工程名" --plan "D:\@kaifa\ChatC
 
 ## 参考文件（按需先读）
 
+- [references/f2q-series-style.md](references/f2q-series-style.md) — F2Q/佳康顺系列「剪映高级感口播风」固化规范：灵活标题卡位置、开头实拍钩子、动态品牌结束卡（禁止定格）、圈注校准、双语字幕标点归一与复审清单。
 - [references/workflow.md](references/workflow.md) — 全流程命令、timeline.md 编辑规范、MCP 直连语法、精修字幕、导出轮询、故障排查
 - [references/packaging.md](references/packaging.md) — 字幕/BGM/音效/5 个 MG 模板/特效的精确参数、默认电平与「常见调整对照」
 - [assets/examples/plan.wheelchair.json](assets/examples/plan.wheelchair.json) — IMG_5851 抖音爆款 v4 验收版完整 plan，可直接仿写
